@@ -16,7 +16,7 @@ templ Pictures(post *models.BlogPost, years []models.GalleryYear, meta models.Pa
     <div class="photo-gallery">
      for _, photo := range group.Photos {
       <figure class="gallery-photo">
-       <a class="gallery-photo-link" href={ templ.SafeURL(photo.Original) } data-title={ photo.Title } data-post-url={ photo.PostURL } @click.prevent="lbTitle = $el.dataset.title; lbPost = $el.dataset.postUrl; lb = $el.href" aria-label={ "Open full-size photo from " + photo.Title }>
+       <a class="gallery-photo-link" href={ templ.SafeURL(photo.Original) } data-title={ photo.Title } data-post-url={ photo.PostURL } @click.prevent="openGallery($el)" aria-label={ "Open full-size photo from " + photo.Title }>
         <img src={ photo.Preview } width={ fmt.Sprint(photo.Width) } height={ fmt.Sprint(photo.Height) } alt={ "Photo from " + photo.Title } loading="lazy" decoding="async"/>
        </a>
       </figure>

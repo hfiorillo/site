@@ -67,28 +67,10 @@ func (p PageHandler) HandleAboutMePage(w http.ResponseWriter, r *http.Request) e
 	return pages.AboutMe(aboutme, meta).Render(r.Context(), w)
 }
 
+// Preserve bookmarks to the former standalone page.
 func (p PageHandler) HandleAboutThisSite(w http.ResponseWriter, r *http.Request) error {
-	siteOnce.Do(loadSiteMeta)
-	about, err := markdown.LoadMarkdownPost(r.Context(), paths.AboutThisSiteMarkdown)
-	if err != nil {
-		p.Logger.Error("failed to load about-this-site", "err", err, "path", r.URL.Path)
-		return pages.ErrorPage(fmt.Sprintf("%v", err)).Render(r.Context(), w)
-	}
-
-	image := p.SiteURL + siteImage()
-	if about.Metadata.Image != "" {
-		image = p.SiteURL + about.Metadata.Image
-	}
-
-	meta := models.PageMeta{
-		Title:          about.Title + " | Harry Fiorillo-Hughes",
-		Description:    about.Description,
-		URL:            p.SiteURL + paths.AboutThisSite,
-		Canonical:      p.SiteURL + paths.AboutThisSite,
-		Image:          image,
-		StructuredData: personJSON(p.SiteURL),
-	}
-	return pages.AboutThisSite(about, meta).Render(r.Context(), w)
+	http.Redirect(w, r, paths.AboutThisSitePost, http.StatusMovedPermanently)
+	return nil
 }
 
 func toTitle(s string) string {

@@ -1,0 +1,74 @@
+package lightbox
+
+templ Viewer() {
+	<div x-show="lb" @click.self="closePhoto()" @keydown.tab="trapFocus($event)" class="photo-lightbox" style="display: none;" role="dialog" aria-modal="true" aria-label="Selected photo">
+		<button x-ref="closePhotoButton" type="button" class="photo-lightbox-close" @click="closePhoto()" aria-label="Close photo">×</button>
+		<figure>
+			<img :src="lb" :alt="lbTitle"/>
+			<figcaption x-show="lbPost"><a :href="lbPost" x-text="lbTitle"></a></figcaption>
+		</figure>
+		<div class="photo-lightbox-navigation" x-show="photos.length > 1">
+			<button type="button" @click="movePhoto(-1)" aria-label="Previous photo">← Previous</button>
+			<span aria-live="polite" aria-atomic="true" x-text="photos.length ? (photoIndex + 1) + ' / ' + photos.length : ''"></span>
+			<button type="button" @click="movePhoto(1)" aria-label="Next photo">Next →</button>
+		</div>
+	</div>
+	<script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('photoViewer', () => ({
+                lb: null,
+                lbTitle: '',
+                lbPost: '',
+                photos: [],
+                photoIndex: 0,
+                opener: null,
+                openGallery(link) {
+                    // Read existing links; only the selected original is downloaded.
+                    const links = Array.from(document.querySelectorAll('.gallery-photo-link'));
+                    this.photos = links.map(item => ({
+                        src: item.href, title: item.dataset.title, post: item.dataset.postUrl
+                    }));
+                    this.photoIndex = links.indexOf(link);
+                    this.opener = link;
+                    this.showPhoto();
+                    this.$nextTick(() => this.$refs.closePhotoButton.focus());
+                },
+                openPhoto(image) {
+                    this.photos = [];
+                    this.opener = document.activeElement;
+                    this.lbTitle = image.alt;
+                    this.lbPost = '';
+                    this.lb = image.src;
+                    this.$nextTick(() => this.$refs.closePhotoButton.focus());
+                },
+                showPhoto() {
+                    const photo = this.photos[this.photoIndex];
+                    this.lb = photo.src;
+                    this.lbTitle = photo.title;
+                    this.lbPost = photo.post;
+                },
+                movePhoto(direction) {
+                    if (!this.lb || this.photos.length < 2) return;
+                    this.photoIndex = (this.photoIndex + direction + this.photos.length) % this.photos.length;
+                    this.showPhoto();
+                },
+                closePhoto() {
+                    if (!this.lb) return;
+                    this.lb = null;
+                    this.photos = [];
+                    this.$nextTick(() => this.opener?.focus({ preventScroll: true }));
+                },
+                trapFocus(event) {
+                    const controls = Array.from(event.currentTarget.querySelectorAll('button, a[href]'))
+                        .filter(element => element.getClientRects().length);
+                    const first = controls[0], last = controls[controls.length - 1];
+                    if (event.shiftKey && document.activeElement === first) {
+                        event.preventDefault(); last.focus();
+                    } else if (!event.shiftKey && document.activeElement === last) {
+                        event.preventDefault(); first.focus();
+                    }
+                }
+            }));
+        });
+    </script>
+}

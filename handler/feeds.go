@@ -111,7 +111,6 @@ func (p PageHandler) HandleSitemap(w http.ResponseWriter, r *http.Request) error
 	addURL(p.SiteURL+paths.Pictures, now, "monthly", "0.6")
 	addURL(p.SiteURL+paths.Work, now, "monthly", "0.6")
 	addURL(p.SiteURL+paths.AboutMe, now, "monthly", "0.6")
-	addURL(p.SiteURL+paths.AboutThisSite, now, "monthly", "0.4")
 
 	for _, post := range posts {
 		addURL(p.SiteURL+paths.Blog+"/"+post.Filename, post.Date.Format(dateFormat), "never", "0.6")

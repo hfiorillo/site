@@ -254,9 +254,13 @@ a, button, summary, input { -webkit-tap-highlight-color: transparent; }
  .gallery-photo { margin-bottom: 10px; }
 }
 
-.photo-lightbox { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 48px 20px 24px; background: rgba(0,0,0,.94); color: white; }
+.photo-lightbox { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 48px 20px 80px; background: rgba(0,0,0,.94); color: white; }
 .photo-lightbox figure { margin: 0; max-width: 100%; }
-.photo-lightbox img { display: block; max-width: 100%; max-height: calc(100dvh - 150px); width: auto; height: auto; margin: auto; object-fit: contain; }
+.photo-lightbox img { display: block; max-width: 100%; max-height: calc(100dvh - 220px); width: auto; height: auto; margin: auto; object-fit: contain; }
 .photo-lightbox figcaption { max-width: 60ch; margin: 16px auto 0; font-size: 15px; text-align: center; line-height: 1.5; }
 .photo-lightbox figcaption a { text-decoration: underline; text-underline-offset: 4px; }
 .photo-lightbox-close { position: absolute; right: 16px; top: 8px; width: 44px; height: 44px; font-size: 32px; cursor: pointer; }
+.photo-lightbox-navigation { position: absolute; bottom: 16px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 15px; }
+.photo-lightbox-navigation button { min-height: 44px; padding: 8px; cursor: pointer; }
+.photo-lightbox-navigation span { color: #bbb; font-variant-numeric: tabular-nums; }
+.photo-lightbox button:focus-visible, .photo-lightbox a:focus-visible { outline: 2px solid white; outline-offset: 4px; }

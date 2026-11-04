@@ -2272,6 +2272,9 @@
   .flex {
     display: flex;
   }
+  .hidden {
+    display: none;
+  }
   .inline {
     display: inline;
   }
@@ -3235,7 +3238,7 @@ a, button, summary, input {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px 20px 24px;
+  padding: 48px 20px 80px;
   background: rgba(0,0,0,.94);
   color: white;
 }
@@ -3246,7 +3249,7 @@ a, button, summary, input {
 .photo-lightbox img {
   display: block;
   max-width: 100%;
-  max-height: calc(100dvh - 150px);
+  max-height: calc(100dvh - 220px);
   width: auto;
   height: auto;
   margin: auto;
@@ -3271,6 +3274,30 @@ a, button, summary, input {
   height: 44px;
   font-size: 32px;
   cursor: pointer;
+}
+.photo-lightbox-navigation {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-size: 15px;
+}
+.photo-lightbox-navigation button {
+  min-height: 44px;
+  padding: 8px;
+  cursor: pointer;
+}
+.photo-lightbox-navigation span {
+  color: #bbb;
+  font-variant-numeric: tabular-nums;
+}
+.photo-lightbox button:focus-visible, .photo-lightbox a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
 }
 @layer base {
   :where(:root),:root:has(input.theme-controller[value=light]:checked),[data-theme=light] {

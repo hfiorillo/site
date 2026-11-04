@@ -4,24 +4,24 @@ package paths
 
 const (
 	// Routes registered on the chi router.
-	Root          = "/"
-	Blog          = "/blog"
-	BlogPost      = Blog + "/{filename}"
-	AboutMe       = "/aboutme"
-	AboutThisSite = "/about-this-site"
-	Pictures      = "/pictures"
-	Work          = "/work"
-	Routes        = "/routes"
-	RouteDetail   = Routes + "/{slug}"
-	Feed          = "/feed.xml"
-	Sitemap       = "/sitemap.xml"
+	Root              = "/"
+	Blog              = "/blog"
+	BlogPost          = Blog + "/{filename}"
+	AboutMe           = "/aboutme"
+	AboutThisSite     = "/about-this-site"
+	AboutThisSitePost = Blog + "/about-this-site"
+	Pictures          = "/pictures"
+	Work              = "/work"
+	Routes            = "/routes"
+	RouteDetail       = Routes + "/{slug}"
+	Feed              = "/feed.xml"
+	Sitemap           = "/sitemap.xml"
 
 	// Markdown content base names passed to markdown.LoadMarkdownPost.
-	AboutMeMarkdown       = AboutMe + "/aboutme"
-	AboutThisSiteMarkdown = AboutThisSite + "/about-this-site"
-	PicturesMarkdown      = Pictures + "/pictures"
-	WorkMarkdown          = Work + "/work"
-	PostsMarkdownPrefix   = "/posts/"
+	AboutMeMarkdown     = AboutMe + "/aboutme"
+	PicturesMarkdown    = Pictures + "/pictures"
+	WorkMarkdown        = Work + "/work"
+	PostsMarkdownPrefix = "/posts/"
 
 	// URL query parameters.
 	BlogQueryTag = "tag"

@@ -3,6 +3,7 @@ package layout
 import (
 	"github.com/hfiorillo/site/models"
 	"github.com/hfiorillo/site/paths"
+	"github.com/hfiorillo/site/view/components/lightbox"
 )
 
 templ Base(meta models.PageMeta) {
@@ -35,9 +36,12 @@ templ Base(meta models.PageMeta) {
 		</head>
 		<body
 			class="bg-base-100 min-h-screen"
-			@keydown.escape.window="lb = null"
-			x-data="{ lb: null, lbTitle: '', lbPost: '' }"
-			@click="if ($event.target.tagName === 'IMG' && $event.target.closest('.prose')) { lbTitle = ''; lbPost = ''; lb = $event.target.src; }"
+			@keydown.escape.window="closePhoto()"
+			@keydown.left.window="if (lb && photos.length) { $event.preventDefault(); movePhoto(-1); }"
+			@keydown.right.window="if (lb && photos.length) { $event.preventDefault(); movePhoto(1); }"
+			x-data="photoViewer()"
+			:style="lb ? 'overflow: hidden' : ''"
+			@click="if ($event.target.tagName === 'IMG' && $event.target.closest('.prose')) { openPhoto($event.target); }"
 		>
 			<a class="skip-link" href="#main-content">Skip to content</a>
 			<div class="site-shell">
@@ -55,13 +59,7 @@ templ Base(meta models.PageMeta) {
 				x-init="window.addEventListener('scroll', () => { const s = window.scrollY, d = document.documentElement.scrollHeight - window.innerHeight; progress = d > 0 ? Math.min((s / d) * 100, 100) : 0 })"
 				:style="`width: ${progress}%`"
 			></div>
-			<div x-show="lb" @click="lb = null" class="photo-lightbox" style="display: none;" role="dialog" aria-modal="true" aria-label="Selected photo">
-				<button type="button" class="photo-lightbox-close" @click="lb = null" aria-label="Close photo">×</button>
-				<figure @click.stop>
-					<img :src="lb" :alt="lbTitle"/>
-					<figcaption x-show="lbTitle"><a :href="lbPost" x-text="lbTitle"></a></figcaption>
-				</figure>
-			</div>
+			@lightbox.Viewer()
 		</body>
 	</html>
 }
