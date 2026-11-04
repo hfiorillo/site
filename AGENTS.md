@@ -1,90 +1,120 @@
-# AGENTS.md
+# Working on this site
 
-## Project Overview
+These instructions apply throughout the repository. Keep this file concise and update it when the architecture or workflow changes. Check the actual code before relying on a detail that may have become stale. Plans under `improvements/` describe future work, not implemented behaviour or permission to deploy it.
 
-Personal blog/portfolio site deployed at blog.fiorillo.xyz (domain: fiorillo.xyz). Built as a Go web server that compiles into a static Docker image + self-hosted on Google Cloud Run. The site is content-driven: nearly all text, metadata, routes, and post content lives in Markdown/YAML files under `content/`, not in Go code.
+## Priorities and working style
 
-## Stack
+- Prefer small, focused changes that solve the requested problem. Preserve unrelated edits and avoid speculative refactors or dependencies.
+- Keep hosting costs, bandwidth and maintenance low. Prefer build-time work and caching over per-request processing where practical.
+- The owner normally runs the preview server separately. Use that preview when available; do not start a duplicate server unless needed or requested.
+- Complete routine, reversible work within the request without repeated confirmation. Ask when a missing decision materially affects the outcome.
+- Do not push, deploy, change DNS or remove cloud resources unless that action is authorised. Pushing to `main` deploys production.
+- Report what changed, what was checked and any remaining limitations. Never describe an unrun check as passing.
 
-- **Language / server**: Go (`chi` router), module `github.com/hfiorillo/site`
-- **Templating**: `a-h/templ` (`.templ` files compile to Go via `templ generate`)
-- **Markdown**: `yuin/goldmark` (with `goldmark-meta` for front matter, `html.WithUnsafe()` for raw HTML / embeds)
-- **CSS**: Tailwind CSS v4 + daisyUI v5, compiled via `@tailwindcss/cli`
-- **Interactivity**: Alpine.js only (self-hosted — no CDN). No htmx, no other JS frameworks.
-- **Fonts**: Geist (self-hosted)
-- **Deploy**: multi-stage Dockerfile → GitHub Actions (`google.yml`, on push to main) → Cloud Run
+## Design and editorial direction
 
-## Directory Structure (big picture)
+- Preserve the personal weblog identity inspired by Kottke: readable posts, restrained typography, simple links and separators, distinctive colour dots/avatar, and sidebar navigation.
+- Avoid turning the site into a generic portfolio, card dashboard or marketing landing page. Keep headings consistent between sections and preserve light/dark themes and mobile layouts.
+- Keep keyboard navigation, visible focus, meaningful image descriptions and the skip link working when changing the UI.
+- Preserve Harry's informal first-person voice and British English. Proofread grammar and clarity without rewriting posts into polished corporate prose.
+- Add useful inline links in the existing style when requested; verify destinations and do not invent trip facts, distances, elevations or dates.
+- A post's publication date and the date of its trip are separate facts. Change only the date requested.
+- All published posts belong in the main blog listing. Work posts also appear under `/work`; they must not disappear from the main listing.
 
-- `main.go` — entrypoint, chi router, middleware, graceful shutdown, `//go:embed public`
-- `handler/` — HTTP handlers, split by domain:
-  - `handler.go` — PageHandler struct, `Make()` error wrapper, index/about/handle helpers
-  - `blog.go` — blog listing + individual post pages
-  - `routes.go` — route listing/detail/coords
-  - `feeds.go` — RSS feed + sitemap
-  - `site.go` — `content/site.yml` site metadata loader
-- `internal/` — non-HTTP libraries:
-  - `internal/markdown/` — goldmark setup, front matter parsing, post loading, header/TOC parsing
-- `models/models.go` — shared structs (BlogPost, Route, PageMeta, Headers, etc.)
-- `paths/paths.go` — single source of truth for website route & static-asset path constants (used by main.go, handlers, feeds, and templates). Content-file and asset paths live here too.
-- `view/` — all templ templates:
-  - `layout/` — `app.templ` (Base layout / three-column shell), `brand.templ` (left sidebar), `sidenav.templ` (right sidebar)
-  - `pages/` — one template file per page type
-  - `components/icons/` — SVG icons (GitHub, Instagram, Komoot, Strava)
-- `content/` — ALL content & metadata (Markdown + YAML), not code
-- `public/` — static assets (images, CSS output, favicon, robots.txt), embedded at compile time
-- `scripts/` — `newpost.sh`, `images.sh`
-- `Taskfile.yml` — task runner (e.g. `task new-post`, `task images`)
-- `.github/workflows/google.yml`, `Dockerfile` — CI/CD
+## Current architecture
 
-## The Content Model (most important mental model)
+Personal blog at `https://blog.fiorillo.xyz`, served by Go on Google Cloud Run. The container contains a compiled Go server; the website is not currently a static HTML export.
 
-Everything a user would want to change lives in `content/`, NOT in Go or templates:
+- Go with chi; module `github.com/hfiorillo/site`.
+- `a-h/templ`: edit `.templ` sources; generated `*_templ.go` files are ignored by Git.
+- Goldmark with YAML front matter and intentionally enabled raw HTML for trusted author-written content and embeds.
+- Tailwind CSS v4, daisyUI v5 and the typography plugin.
+- Alpine.js provides interactivity. There is no htmx dependency; do not add a framework just because a new version is available.
+- Currently Alpine loads from jsDelivr and Geist from Google Fonts in `view/layout/app.templ`; do not assume these are self-hosted.
+- GitHub Actions builds the Docker image, pushes it to Google Artifact Registry and deploys it to Cloud Run on pushes to `main`.
 
-- `content/site.yml` — global site metadata (title, description, OG image, per-section titles/descriptions). Handlers read this via `loadSiteMeta()`.
-- `content/posts/{year}/*.md` — blog posts, one file per post, organized into year subdirectories. Front matter includes `title`, `date`, `categories`, `tags`, `published`, `description`, and optional `preview-image` (shown on the blog listing).
-- `content/routes/routes.yml` — route list (name, slug, location, date, route_url, distance_km, elevation_gain, packlist). Route links go directly to Komoot; old detail URLs redirect there.
-- `content/aboutme/`, `content/about-this-site/` — standalone markdown pages loaded the same way as posts.
-- `content/projects/` — projects content.
+## Where changes belong
 
-Consequence: when asked to change site text, listing behavior, or add content, prefer editing these YAML/Markdown files. Only touch Go when the structure/behavior itself needs changing.
+| Location | Responsibility |
+| --- | --- |
+| `content/site.yml` | Site metadata and section headings/descriptions |
+| `content/posts/{year}/*.md` | Blog content and front matter |
+| `content/routes/routes.yml` | Route metadata, Komoot links and packlists |
+| Other folders in `content/` | Standalone page content |
+| `main.go` | Router, server lifecycle, embedded static assets and stylesheet fingerprint |
+| `handler/` | HTTP handlers split by blog, work, pictures, routes, feeds and site metadata |
+| `internal/markdown/` | Parsing, post discovery and shared parsed-post cache |
+| `models/` | Shared content and page metadata types |
+| `paths/paths.go` | Route, asset and content-path constants |
+| `view/` | Layout, page and component templates |
+| `view/css/app.css` | CSS source; compiles to `public/styles.css` |
+| `public/` | Static assets embedded into the binary |
+| `cmd/gallery/` | Gallery preview and manifest generation |
+| `scripts/` | Post scaffolding and HEIC conversion |
+| `Taskfile.yml`, `.air.toml` | Local tasks and hot reload |
+| `Dockerfile`, `.github/workflows/google.yml` | Production build and deployment |
+| `improvements/` | Planned changes, including `hosting.md` |
 
-## Key Recurring Patterns & Gotchas
+Prefer Markdown/YAML edits for content changes. Change Go or templates when behaviour or structure actually needs to change. Keep handlers separated by domain rather than expanding `handler.go` into a monolith.
 
-- **Posts are loaded twice, always keep them in sync**: `LoadMarkdownPosts` (blog listing, returns all) vs `LoadMarkdownPost` (single post via an O(1) filename→path map built at init). Both are used by handlers.
-- **`published: false`** hides a post from listings, RSS, and sitemap; direct URL shows the 404 page. Set to `true` to publish.
-- **Front matter must open AND close with `---`** — goldmark-meta requires a leading delimiter (a common past breakage).
-- **`//go:embed public` bakes assets at compile time**: newly added images/static assets require a rebuild+redeploy before they appear. Missing/casing-mismatched files produce 404s.
-- **Serving static assets**: images are committed to the repo under `public/images/...` and referenced as `/public/...`. HEIC originals are gitignored; `task images` converts HEIC→JPEG (and deletes the HEIC).
-- **Tailwind v4 does NOT scan `.templ` files by default.** Responsive utility classes used in templates are maintained as explicit `@media` rules in `view/css/app.css`. Don't rely on arbitrary new responsive classes from templates.
-- **Raw HTML/embeds**: `html.WithUnsafe()` allows `<blank>` in markdown. Used intentionally for embeds (it is a personal blog).
-- **Jasan animations/branding**: left sidebar has animated color dots + avatar; right sidebar has nav + socials + theme toggle. `templ generate` output (`*_templ.go`) is gitignored.
+## Content and routing rules
 
-## Build & Run
+- Front matter must start and end with `---`. Follow existing keys, including `title`, `date`, `categories`, `tags`, `published`, `description` and optional `preview-image`.
+- Use the existing `section: work` metadata for work posts; the work handler filters on this section, not merely a tag.
+- `published: false` must exclude a post from listings, feeds, sitemap and gallery; direct post requests must return 404.
+- Keep listing and individual-post loading consistent. They share cached parsed posts: treat those values as immutable and preserve cache invalidation and locking behaviour.
+- In Go and templ code, use `paths` constants for website routes, static URLs and content paths. Add a constant when necessary. Content Markdown/YAML can contain ordinary URLs and image references.
+- Build page metadata through `PageMeta`, preserving canonical URLs, descriptions, social images and structured data.
+- Route links go to Komoot. Preserve old route-detail redirects; do not reintroduce custom GPX downloads, coordinate endpoints or links to removed GPX files.
+- Keep LighterPack links and distance/elevation data in the existing content model.
 
-Local dev / verify changes:
+## Images and gallery
+
+- Post photos live under `public/images/posts/{post-slug}/`. Keep post images sharp; do not apply gallery-level compression to them.
+- Avoid a proliferation of sizes and formats. The current design uses the existing post image plus **one gallery WebP preview per distinct image**.
+- `task images` runs HEIC-to-JPEG conversion and then `task gallery`. Conversion currently uses macOS `sips`, caps the longest edge at 1600 pixels, and deletes a HEIC only after successful conversion and validation. Preserve this failure protection.
+- `task gallery` requires `cwebp` (macOS: `brew install webp`). It scans JPG/JPEG/PNG files in published posts' image folders, including photos not embedded in the Markdown.
+- Gallery generation normalises EXIF orientation without altering source images, creates previews up to 720 pixels wide at quality 72, and writes `content/pictures/gallery.json` plus hashed files in `public/gallery/`.
+- Reuse unchanged previews and prune only obsolete generated previews. Never remove source photos as gallery cleanup.
+- Commit generated previews and the manifest with relevant content changes. Rebuild the gallery when changing its images or source metadata.
+- Keep the gallery minimalist with year groupings. Currently years derive from post dates, not EXIF capture dates. Photo titles/captions belong in the selected-image view, not over every thumbnail.
+- Preserve lazy loading, image proportions and orientation. Load the original when a photo is selected.
+
+## Build and verification
+
+Common existing commands:
 
 ```sh
-templ generate && npx @tailwindcss/cli -i view/css/app.css -o public/styles.css && go run ./main.go
+task run         # Air development server; default port 3001
+task new-post    # Scaffold a post
+task images      # Convert HEIC files, then regenerate the gallery
+task gallery     # Regenerate gallery previews and manifest only
 ```
 
-Then visit `http://localhost:3001` (default `HTTP_LISTEN_ADDR=:3001`). Hot reload via `air` if preferred.
+`HTTP_LISTEN_ADDR` controls the listen address; `SITE_URL` controls the public base URL. Do not run `task init` for routine checks: it installs or updates dependencies. There is no `task build` yet; it is part of the hosting plan.
 
-Common tasks:
-- `task new-post` — scaffold a blank post in the current year's folder
-- `task images` — batch-convert HEIC images to JPEG across image dirs
-- Full production build: compile CSS → `templ generate` → `go build`
+For application changes, regenerate assets/templates as relevant, run focused tests, `go vet ./...` and a clean production build. A full local build without starting a server is:
 
-## CI/CD & Deploy
+```sh
+npx @tailwindcss/cli -i view/css/app.css -o public/styles.css
+templ generate
+go vet ./...
+go build -a -o .build/site .
+```
 
-- Push to `main` triggers GitHub Actions → builds the Docker image (CSS stage `@tailwindcss/cli`, Go stage with templ) → pushes to GAR → deploys to Cloud Run.
-- .dockerignore keeps the build context minimal; CI uses `docker/build-push-action`, image tagged with SHA + `latest`.
-- Always run `go vet ./...` and a clean build before considering a change complete.
+- Run `go test ./...` for changes to Go behaviour; add regression tests for meaningful bugs, not tests that merely duplicate the implementation.
+- For documentation-only edits, check accuracy and `git diff --check`; no application rebuild is needed.
+- For content edits, check front matter, dates, links and affected rendered pages. Do not rewrite unrelated text.
+- For layout/CSS changes, inspect the affected pages at desktop/mobile sizes and in both themes using the existing preview where possible.
+- Tailwind inputs explicitly include `.templ` and Markdown via `@source` in `view/css/app.css`. Retain these declarations: production compiles CSS before generating Go templates. Verify newly introduced classes reach the compiled CSS.
+- Edit CSS source, not just its generated output. Preserve the stylesheet fingerprint based on embedded CSS bytes to prevent stale deployed styling.
+- `//go:embed public` means asset changes require a rebuild and deployment. Check filename casing and committed assets when diagnosing production 404s.
+- Air watches content, templates, CSS and supported image types, excluding generated CSS/Go output to avoid loops. Keep those exclusions; configuration changes may require restarting Air.
 
-## Conventions & Coding Notes
+## Hosting and analytics plans
 
-- Page metadata flows through the `PageMeta` struct (title, description, OG image, canonical URL, structured data). Every handler builds one and passes it to the `Base()` layout.
-- Site text/headings should come from content files (front matter / site.yml). Avoid hardcoding strings in Go unless it's an inherently generated listing page.
-- Handlers are split by domain (blog/routes/feeds/site) — keep it that way; don't grow `handler.go` back into a monolith.
-- **Always use `paths` constants** for any website route, static-asset URL, or content-file path instead of hardcoding strings (e.g. `paths.Blog`, `paths.Avatar`, `paths.RoutesYAML`). Never hardcode a new `/blog`, `/routes`, `/public/...`, or `content/...` literal — add a constant in `paths/paths.go` and reference it, including inside `.templ` files.
-- Favicon currently the fish SVG (avatar PNG doesn't crop well as a favicon).
+- `improvements/hosting.md` records the proposed static export to Cloudflare Workers Static Assets. Preserve Go/templ authoring and the existing appearance if implementing that plan later.
+- Validate a preview deployment and preserve a rollback path before moving the domain or retiring Cloud Run.
+- Prefer simple, free/open-source analytics where practical. Hosted GoatCounter has been discussed; a recommendation does not mean it is installed.
+- Verify current provider pricing and limits before making cost claims. Distinguish hosting, bandwidth, build allowances and domain costs; do not promise zero total cost.
+- Never commit credentials or secret values. Keep deployment credentials in the provider/GitHub secret configuration.

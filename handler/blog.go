@@ -75,7 +75,7 @@ func (p PageHandler) HandleBlogPage(w http.ResponseWriter, r *http.Request) erro
 		}
 	}
 
-	return pages.Blog(posts, filter, meta, recent, old).Render(r.Context(), w)
+	return pages.Blog(posts, filter, siteMeta.Blog.Title, meta, recent, old).Render(r.Context(), w)
 }
 
 func (p PageHandler) HandleBlogPostPage(w http.ResponseWriter, r *http.Request) error {

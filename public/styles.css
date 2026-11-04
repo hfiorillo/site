@@ -179,6 +179,59 @@
   }
 }
 @layer utilities {
+  .diff {
+    @layer daisyui.l1.l2.l3 {
+      position: relative;
+      display: grid;
+      width: 100%;
+      overflow: hidden;
+      webkit-user-select: none;
+      user-select: none;
+      grid-template-rows: 1fr 1.8rem 1fr;
+      direction: ltr;
+      container-type: inline-size;
+      grid-template-columns: auto 1fr;
+      &:focus-visible, &:has(.diff-item-1:focus-visible) {
+        outline-style: var(--tw-outline-style);
+        outline-width: 2px;
+        outline-offset: 1px;
+        outline-color: var(--color-base-content);
+      }
+      &:focus-visible {
+        outline-style: var(--tw-outline-style);
+        outline-width: 2px;
+        outline-offset: 1px;
+        outline-color: var(--color-base-content);
+        .diff-resizer {
+          min-width: 95cqi;
+          max-width: 95cqi;
+        }
+      }
+      &:has(.diff-item-1:focus-visible) {
+        outline-style: var(--tw-outline-style);
+        outline-width: 2px;
+        outline-offset: 1px;
+        .diff-resizer {
+          min-width: 5cqi;
+          max-width: 5cqi;
+        }
+      }
+      @supports (-webkit-overflow-scrolling: touch) and (overflow: -webkit-paged-x) {
+        &:focus {
+          .diff-resizer {
+            min-width: 5cqi;
+            max-width: 5cqi;
+          }
+        }
+        &:has(.diff-item-1:focus) {
+          .diff-resizer {
+            min-width: 95cqi;
+            max-width: 95cqi;
+          }
+        }
+      }
+    }
+  }
   .tab {
     @layer daisyui.l1.l2.l3 {
       position: relative;
@@ -1285,6 +1338,9 @@
   .fixed {
     position: fixed;
   }
+  .relative {
+    position: relative;
+  }
   .static {
     position: static;
   }
@@ -2216,6 +2272,9 @@
   .flex {
     display: flex;
   }
+  .inline {
+    display: inline;
+  }
   .table {
     display: table;
   }
@@ -2248,9 +2307,6 @@
   }
   .max-w-none {
     max-width: none;
-  }
-  .grow {
-    flex-grow: 1;
   }
   .border-collapse {
     border-collapse: collapse;
@@ -2985,33 +3041,34 @@ a, button, summary, input {
     padding-left: 20px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .site-shell {
-    grid-template-columns: 36px minmax(0, 1fr);
-    grid-template-areas: 'brand nav' 'main main';
-    gap: 30px 16px;
-    padding: 24px 22px 60px;
+    grid-template-columns: 48px minmax(0, 1fr) 36px;
+    grid-template-areas: 'brand identity theme' 'links links links' 'main main main';
+    gap: 20px 12px;
+    padding: 24px 20px 60px;
   }
   .brand-rail {
     position: static;
     padding: 0;
   }
   .brand-mark {
-    gap: 14px;
+    gap: 10px;
   }
   .brand-avatar img {
-    width: 36px;
-    height: 36px;
+    width: 48px;
+    height: 48px;
   }
   .brand-dots {
     flex-direction: row;
-    gap: 3px;
+    gap: 4px;
   }
   .brand-dots span {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
   }
   .site-navigation {
+    display: contents;
     position: static;
     border: 0;
     padding: 0;
@@ -3022,30 +3079,43 @@ a, button, summary, input {
     border: 0;
   }
   .navigation-inner {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 20px 8px;
+    display: contents;
+  }
+  .site-identity {
+    grid-area: identity;
+    min-width: 0;
+    text-align: right;
+    align-self: center;
   }
   .site-identity a {
-    font-size: 17px;
+    font-size: 18px;
+    overflow-wrap: anywhere;
   }
   .site-identity p {
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 13px;
   }
   .navigation-links {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    grid-area: links;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 12px 20px;
+    justify-content: flex-end;
+    gap: 0 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px dotted var(--journal-rule);
   }
   .navigation-links a {
-    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
   }
   .navigation-theme {
-    grid-column: 2;
-    grid-row: 1;
+    grid-area: theme;
+    align-self: center;
+    justify-content: flex-end;
   }
   .navigation-theme > a, .navigation-socials, .navigation-colophon {
     display: none;

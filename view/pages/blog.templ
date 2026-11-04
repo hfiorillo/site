@@ -11,10 +11,10 @@ import (
 	"github.com/hfiorillo/site/view/layout"
 )
 
-templ Blog(posts []*models.BlogPost, category string, meta models.PageMeta, recent []*models.BlogPost, old []*models.BlogPost) {
+templ Blog(posts []*models.BlogPost, category string, heading string, meta models.PageMeta, recent []*models.BlogPost, old []*models.BlogPost) {
 	@layout.Base(meta) {
 		if category == "" {
-			<h1 class="text-3xl font-bold mb-6">Blog</h1>
+			<h1 class="text-3xl font-bold mb-6">{ heading }</h1>
 		}
 		if category != "" {
 			<h1 class="text-3xl font-bold mb-6">{ titleCase(category) }</h1>

@@ -205,21 +205,22 @@ a, button, summary, input { -webkit-tap-highlight-color: transparent; }
   .brand-avatar img, .brand-dots span { width: 80px; height: 80px; }
   .site-navigation { padding-left: 20px; }
 }
-@media (max-width: 760px) {
-  .site-shell { grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: 'brand nav' 'main main'; gap: 30px 16px; padding: 24px 22px 60px; }
+@media (max-width: 960px) {
+  .site-shell { grid-template-columns: 48px minmax(0, 1fr) 36px; grid-template-areas: 'brand identity theme' 'links links links' 'main main main'; gap: 20px 12px; padding: 24px 20px 60px; }
   .brand-rail { position: static; padding: 0; }
-  .brand-mark { gap: 14px; }
-  .brand-avatar img { width: 36px; height: 36px; }
-  .brand-dots { flex-direction: row; gap: 3px; }
-  .brand-dots span { width: 5px; height: 5px; }
-  .site-navigation { position: static; border: 0; padding: 0; }
+  .brand-mark { gap: 10px; }
+  .brand-avatar img { width: 48px; height: 48px; }
+  .brand-dots { flex-direction: row; gap: 4px; }
+  .brand-dots span { width: 6px; height: 6px; }
+  .site-navigation { display: contents; position: static; border: 0; padding: 0; }
   .site-main { min-height: 0; padding: 0; border: 0; }
-  .navigation-inner { display: grid; grid-template-columns: 1fr auto; gap: 20px 8px; }
-  .site-identity a { font-size: 17px; }
-  .site-identity p { margin-top: 4px; font-size: 12px; }
-  .navigation-links { grid-column: 1 / -1; grid-row: 2; flex-direction: row; flex-wrap: wrap; gap: 12px 20px; }
-  .navigation-links a { font-size: 14px; }
-  .navigation-theme { grid-column: 2; grid-row: 1; }
+  .navigation-inner { display: contents; }
+  .site-identity { grid-area: identity; min-width: 0; text-align: right; align-self: center; }
+  .site-identity a { font-size: 18px; overflow-wrap: anywhere; }
+  .site-identity p { margin-top: 4px; font-size: 13px; }
+  .navigation-links { grid-area: links; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 0 18px; padding-bottom: 16px; border-bottom: 1px dotted var(--journal-rule); }
+  .navigation-links a { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0; font-size: 16px; }
+  .navigation-theme { grid-area: theme; align-self: center; justify-content: flex-end; }
   .navigation-theme > a, .navigation-socials, .navigation-colophon { display: none; }
   .journal-entry { padding: 28px 0 32px; }
   .entry-description { font-size: 19px; }
