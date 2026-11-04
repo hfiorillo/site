@@ -54,7 +54,7 @@ func main() {
 	pageHandler := handler.NewPageHandler(logger, cfg.SiteURL)
 
 	router := chi.NewMux()
-	router.Use(chimiddleware.Logger, chimiddleware.Recoverer, chimiddleware.Timeout(30*time.Second))
+	router.Use(securityHeaders, chimiddleware.Logger, chimiddleware.Recoverer, chimiddleware.Timeout(30*time.Second))
 	router.Handle("/*", public())
 	router.Get(paths.Root, handler.Make(pageHandler.HandleIndexPage))
 	router.Get(paths.Blog, handler.Make(pageHandler.HandleBlogPage))
@@ -69,10 +69,12 @@ func main() {
 	router.Get(paths.RouteDetail, handler.Make(pageHandler.HandleRoute))
 
 	server := &http.Server{
-		Addr:         cfg.Port,
-		Handler:      router,
-		ReadTimeout:  10 * time.Second,
-		WriteTimeout: 10 * time.Second,
+		Addr:              cfg.Port,
+		Handler:           router,
+		ReadTimeout:       10 * time.Second,
+		ReadHeaderTimeout: 5 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 
 	go func() {
@@ -101,13 +103,31 @@ func main() {
 func public() http.Handler {
 	files := http.FileServerFS(publicFS)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Serve individual public assets only, never directory inventories.
+		if !strings.HasPrefix(r.URL.Path, paths.PublicAssets) {
+			http.NotFound(w, r)
+			return
+		}
+		info, err := fs.Stat(publicFS, strings.TrimPrefix(r.URL.Path, "/"))
+		if err != nil || info.IsDir() {
+			http.NotFound(w, r)
+			return
+		}
 		if strings.HasPrefix(r.URL.Path, paths.GalleryAssets) {
-			// Only successful responses for generated, hashed assets are immutable.
-			if info, err := fs.Stat(publicFS, strings.TrimPrefix(r.URL.Path, "/")); err == nil && !info.IsDir() {
-				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-			}
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 		}
 		files.ServeHTTP(w, r)
+	})
+}
+
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		// Restrict embedding and plugins without breaking Alpine or author embeds.
+		w.Header().Set("Content-Security-Policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'none'")
+		next.ServeHTTP(w, r)
 	})
 }
 

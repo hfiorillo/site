@@ -2,7 +2,6 @@ package handler
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -18,7 +17,7 @@ func (p PageHandler) HandleBlogPage(w http.ResponseWriter, r *http.Request) erro
 	siteOnce.Do(loadSiteMeta)
 	posts, err := markdown.LoadMarkdownPosts(r.Context())
 	if err != nil {
-		return pages.ErrorPage(fmt.Sprintf("%v", err)).Render(r.Context(), w)
+		return err
 	}
 
 	filter := r.URL.Query().Get("category")

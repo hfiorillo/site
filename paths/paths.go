@@ -28,9 +28,10 @@ const (
 	BlogQueryCat = "category"
 
 	// Static asset paths (served from the embedded /public tree).
-	Styles  = "/public/styles.css"
-	Favicon = "/public/favicon.svg"
-	Avatar  = "/public/images/harryfiorilloxyz-removebg-preview.png"
+	PublicAssets = "/public/"
+	Styles       = "/public/styles.css"
+	Favicon      = "/public/favicon.svg"
+	Avatar       = "/public/images/harryfiorilloxyz-removebg-preview.png"
 
 	// Content file paths (read from disk at runtime).
 	SiteYAML   = "./content/site.yml"

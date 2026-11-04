@@ -65,7 +65,7 @@ func (p PageHandler) HandlePictures(w http.ResponseWriter, r *http.Request) erro
 	pictures, err := markdown.LoadMarkdownPost(r.Context(), paths.PicturesMarkdown)
 	if err != nil {
 		p.Logger.Error("failed to load pictures", "err", err, "path", r.URL.Path)
-		return pages.ErrorPage(fmt.Sprintf("%v", err)).Render(r.Context(), w)
+		return err
 	}
 
 	image := p.SiteURL + siteImage()

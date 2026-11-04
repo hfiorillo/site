@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"fmt"
 	"github.com/hfiorillo/site/internal/markdown"
 	"github.com/hfiorillo/site/models"
 	"github.com/hfiorillo/site/paths"
@@ -14,7 +13,7 @@ func (p PageHandler) HandleWork(w http.ResponseWriter, r *http.Request) error {
 	work, err := markdown.LoadMarkdownPost(r.Context(), paths.WorkMarkdown)
 	if err != nil {
 		p.Logger.Error("failed to load work", "err", err, "path", r.URL.Path)
-		return pages.ErrorPage(fmt.Sprintf("%v", err)).Render(r.Context(), w)
+		return err
 	}
 
 	posts, err := markdown.LoadMarkdownPosts(r.Context())

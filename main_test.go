@@ -241,3 +241,74 @@ func TestConcurrentKomootRoutes(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestPublicRejectsDirectoriesAndPrivatePaths(t *testing.T) {
+	for _, tc := range []struct{ name, path string }{
+		{"asset root", paths.PublicAssets},
+		{"image directory", paths.PostImages},
+		{"gallery directory", paths.GalleryAssets},
+		{"parent traversal", paths.PublicAssets + "../go.mod"},
+		{"environment file", "/.env"},
+		{"content source", "/content/posts/2026/about-this-site.md"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			public().ServeHTTP(response, httptest.NewRequest(http.MethodGet, tc.path, nil))
+			if response.Code != http.StatusNotFound || response.Header().Get("Cache-Control") != "" {
+				t.Fatalf("got status %d, cache %q", response.Code, response.Header().Get("Cache-Control"))
+			}
+		})
+	}
+}
+
+func TestSecurityHeadersOnAssetsAndErrors(t *testing.T) {
+	for _, path := range []string{paths.Styles, paths.PublicAssets} {
+		t.Run(path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			securityHeaders(public()).ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+			for name, value := range map[string]string{
+				"X-Content-Type-Options":  "nosniff",
+				"X-Frame-Options":         "DENY",
+				"Referrer-Policy":         "strict-origin-when-cross-origin",
+				"Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
+			} {
+				if response.Header().Get(name) != value {
+					t.Errorf("missing security header %s", name)
+				}
+			}
+		})
+	}
+}
+
+func TestPageErrorsDoNotExposeInternalDetails(t *testing.T) {
+	page := handler.NewPageHandler(slog.Default(), "https://example.com")
+	for _, tc := range []struct {
+		name   string
+		handle func(http.ResponseWriter, *http.Request) error
+	}{
+		{"about", page.HandleAboutMePage},
+		{"work", page.HandleWork},
+		{"pictures", page.HandlePictures},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
+			response := httptest.NewRecorder()
+			handler.Make(tc.handle).ServeHTTP(response, httptest.NewRequest(http.MethodGet, paths.Root, nil).WithContext(ctx))
+			if response.Code != http.StatusInternalServerError || response.Body.String() != "Internal server error\n" {
+				t.Fatalf("unexpected error response: %d %s", response.Code, response.Body.String())
+			}
+		})
+	}
+}
+
+func TestBlogFilterEscapesUserInput(t *testing.T) {
+	page := handler.NewPageHandler(slog.Default(), "https://example.com")
+	payload := `<script>alert("xss")</script>`
+	response := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodGet, paths.Blog+"?"+paths.BlogQueryTag+"="+url.QueryEscape(payload), nil)
+	handler.Make(page.HandleBlogPage).ServeHTTP(response, request)
+	if response.Code != http.StatusOK || strings.Contains(strings.ToLower(response.Body.String()), strings.ToLower(payload)) {
+		t.Fatal("filter reflected unescaped markup or failed to render")
+	}
+}

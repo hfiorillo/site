@@ -1,5 +1,5 @@
 ARG NODE_VERSION=22
-ARG GO_VERSION=1.26
+ARG GO_VERSION=1.27.3
 
 FROM node:${NODE_VERSION}-alpine AS css
 WORKDIR /src
@@ -19,18 +19,19 @@ RUN go mod download
 COPY . ./
 COPY --from=css /styles.css ./public/styles.css
 
-RUN go install github.com/a-h/templ/cmd/templ@v0.3.906
+RUN go install github.com/a-h/templ/cmd/templ@v0.3.1020
 RUN templ generate
 
 RUN CGO_ENABLED=0 go build \
     -ldflags "-s -w" \
     -o /app ./main.go
 
-FROM gcr.io/distroless/static@sha256:d6fa9db9548b5772860fecddb11d84f9ebd7e0321c0cb3c02870402680cc315f AS final
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:25ac8f0c3b2334a9eb05452266bd4697864a8c8ef0ef71e5e6480d7f92868329 AS final
 
 USER nonroot:nonroot
+WORKDIR /
 
 COPY --from=build --chown=nonroot:nonroot /app /app
 COPY --chown=nonroot:nonroot ./content /content
 
-ENTRYPOINT ["./app"]
+ENTRYPOINT ["/app"]

@@ -2,7 +2,6 @@ package handler
 
 import (
 	"encoding/json"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -52,7 +51,7 @@ func (p PageHandler) HandleAboutMePage(w http.ResponseWriter, r *http.Request) e
 	aboutme, err := markdown.LoadMarkdownPost(r.Context(), paths.AboutMeMarkdown)
 	if err != nil {
 		p.Logger.Error("failed to load aboutme", "err", err, "path", r.URL.Path)
-		return pages.ErrorPage(fmt.Sprintf("%v", err)).Render(r.Context(), w)
+		return err
 	}
 
 	siteOnce.Do(loadSiteMeta)

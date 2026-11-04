@@ -24,6 +24,9 @@ go.work
 .DS_STORE
 .build
 .env
+.env.*
+!.env.example
+gha-creds-*.json
 node_modules
 
 *_templ.go

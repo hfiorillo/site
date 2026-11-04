@@ -32,6 +32,7 @@ Personal blog at `https://blog.fiorillo.xyz`, served by Go on Google Cloud Run. 
 - Alpine.js provides interactivity. There is no htmx dependency; do not add a framework just because a new version is available.
 - Currently Alpine loads from jsDelivr and Geist from Google Fonts in `view/layout/app.templ`; do not assume these are self-hosted.
 - GitHub Actions builds the Docker image, pushes it to Google Artifact Registry and deploys it to Cloud Run on pushes to `main`.
+- Project builds select Go 1.27.3 via `go.mod`; Docker uses the same compiler and a digest-pinned Debian 13 distroless runtime. Keep these patched together.
 
 ## Where changes belong
 
@@ -118,3 +119,4 @@ go build -a -o .build/site .
 - Prefer simple, free/open-source analytics where practical. Hosted GoatCounter has been discussed; a recommendation does not mean it is installed.
 - Verify current provider pricing and limits before making cost claims. Distinguish hosting, bandwidth, build allowances and domain costs; do not promise zero total cost.
 - Never commit credentials or secret values. Keep deployment credentials in the provider/GitHub secret configuration.
+- Deployment actions are pinned to commit SHAs, and Trivy blocks publishing images with high/critical vulnerabilities or secret findings. Keep the scan before the push/deploy steps. Exclude `gha-creds-*.json` and environment files from Git and Docker contexts.

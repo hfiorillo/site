@@ -4,6 +4,11 @@
 node_modules
 .build
 .env
+.env.*
+gha-creds-*.json
+.aws
+.codex
+.agents
 README.md
 TODO
 Taskfile.yml
