@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"encoding/xml"
 	"errors"
+	"io"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -18,10 +20,83 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/hfiorillo/site/handler"
+	"github.com/hfiorillo/site/internal/markdown"
 	"github.com/hfiorillo/site/models"
 	"github.com/hfiorillo/site/paths"
 	"github.com/hfiorillo/site/view/layout"
 )
+
+func TestListenerFailureReturns(t *testing.T) {
+	if err := serve(t.Context(), &http.Server{Addr: "127.0.0.1:70000"}); err == nil {
+		t.Fatal("invalid port did not fail")
+	}
+}
+
+func TestBlogDetailPublicationBoundary(t *testing.T) {
+	page := handler.NewPageHandler(slog.Default(), "https://example.com")
+	router := chi.NewRouter()
+	router.Get(paths.BlogPost, handler.Make(page.HandleBlogPostPage))
+	for _, tc := range []struct {
+		slug   string
+		status int
+	}{
+		{"aboutme-archived", http.StatusNotFound},
+		{"work", http.StatusNotFound},
+		{"building-blog-pt1", http.StatusNotFound},
+		{"west-coast-ireland", http.StatusOK},
+	} {
+		t.Run(tc.slug, func(t *testing.T) {
+			out := httptest.NewRecorder()
+			router.ServeHTTP(out, httptest.NewRequest(http.MethodGet, paths.Blog+"/"+tc.slug, nil))
+			if out.Code != tc.status {
+				t.Fatalf("status %d, want %d", out.Code, tc.status)
+			}
+		})
+	}
+}
+
+func TestPublishedArticleImagesExist(t *testing.T) {
+	posts, err := markdown.LoadMarkdownPosts(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, post := range posts {
+		t.Run(post.Filename, func(t *testing.T) {
+			base := &url.URL{Path: paths.Blog + "/" + post.Filename}
+			dec := xml.NewDecoder(strings.NewReader(string(post.Content)))
+			dec.Strict = false
+			for {
+				token, err := dec.RawToken()
+				if err == io.EOF {
+					break
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				tag, ok := token.(xml.StartElement)
+				if !ok || tag.Name.Local != "img" {
+					continue
+				}
+				for _, attr := range tag.Attr {
+					if attr.Name.Local != "src" {
+						continue
+					}
+					src, err := base.Parse(attr.Value)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if src.Host != "" || src.Scheme != "" {
+						continue
+					}
+					info, err := fs.Stat(publicFS, strings.TrimPrefix(src.Path, "/"))
+					if err != nil || info.IsDir() || !strings.HasPrefix(src.Path, paths.PublicAssets) {
+						t.Errorf("unserved article image: %s", attr.Value)
+					}
+				}
+			}
+		})
+	}
+}
 
 func TestStylesheetURL(t *testing.T) {
 	assetPath := strings.TrimPrefix(paths.Styles, "/")

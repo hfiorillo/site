@@ -62,7 +62,7 @@ func (p PageHandler) HandlePictures(w http.ResponseWriter, r *http.Request) erro
 		return galleryErr
 	}
 	siteOnce.Do(loadSiteMeta)
-	pictures, err := markdown.LoadMarkdownPost(r.Context(), paths.PicturesMarkdown)
+	pictures, err := markdown.LoadPage(r.Context(), paths.PicturesMarkdown)
 	if err != nil {
 		p.Logger.Error("failed to load pictures", "err", err, "path", r.URL.Path)
 		return err

@@ -48,7 +48,7 @@ func (p PageHandler) HandleIndexPage(w http.ResponseWriter, r *http.Request) err
 }
 
 func (p PageHandler) HandleAboutMePage(w http.ResponseWriter, r *http.Request) error {
-	aboutme, err := markdown.LoadMarkdownPost(r.Context(), paths.AboutMeMarkdown)
+	aboutme, err := markdown.LoadPage(r.Context(), paths.AboutMeMarkdown)
 	if err != nil {
 		p.Logger.Error("failed to load aboutme", "err", err, "path", r.URL.Path)
 		return err

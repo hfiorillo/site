@@ -31,8 +31,11 @@ templ generate && npx @tailwindcss/cli -i view/css/app.css -o public/styles.css 
 ## Adding a blog post
 
 ```sh
-task new-post
+task new-post TITLE="My post title"
 ```
+
+This creates an unpublished draft and refuses to reuse an existing slug. Set
+`published: true` when it's ready.
 
 Or manually create `content/posts/{year}/{slug}.md`:
 
@@ -73,7 +76,9 @@ existing detail URLs redirect there too.
 docker build -t site .
 ```
 
-Or push to main — GitHub Actions builds and deploys to Cloud Run.
+Pull requests to `main` run the photo metadata check, Go race tests and vet.
+On pushes to `main`, those checks must pass before the image is built, scanned
+and deployed to Cloud Run.
 
 
 ## Photo gallery
@@ -82,14 +87,18 @@ The Pictures page includes JPEG and PNG files in `public/images/posts/{post-file
 for published posts. Images are grouped by the post's year, not inferred EXIF dates.
 Missing historical images are not listed, and byte-identical photos are deduplicated.
 
-Install the WebP encoder once (`brew install webp` on macOS), then run:
+Keep camera masters outside `public/`. For new photos, install `webp` and
+`exiftool` (`brew install webp exiftool` on macOS), then run:
 
 ```sh
-task gallery
+task images
 ```
 
-`task images` also runs this after HEIC conversion. Run it again after publishing a
-post or changing its photos. Commit `content/pictures/gallery.json` and the generated
+`task images` converts HEICs, strips GPS metadata from publication copies without
+re-encoding their pixels, then regenerates the gallery. To check metadata without
+writing anything, run `python3 scripts/photo_gps.py`. After changing only a post's
+publication status or title, run `task gallery`. Commit the public photos,
+`content/pictures/gallery.json` and the generated
 `public/gallery/` files with the post, then rebuild/redeploy. No encoder runs in Cloud
 Run. Existing previews are reused on subsequent runs.
 
@@ -97,7 +106,8 @@ The gallery uses one 720px WebP preview per photo, lazy loading and fixed image
 dimensions. Original files load when a visitor opens a photo. Preview filenames
 include a content/settings hash and receive a one-year immutable cache header.
 `task gallery` removes obsolete generated previews after updating the manifest,
-so there is only one preview per current photo. Original photos are never modified.
+so there is only one preview per current photo. Gallery generation itself only
+reads the full-size photos.
 
 Posts and homepage previews use their original images directly; no article image
 variants or separate article manifest are generated.

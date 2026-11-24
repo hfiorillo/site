@@ -79,26 +79,15 @@ func (p PageHandler) HandleBlogPage(w http.ResponseWriter, r *http.Request) erro
 
 func (p PageHandler) HandleBlogPostPage(w http.ResponseWriter, r *http.Request) error {
 	filename := chi.URLParam(r, "filename")
-	post, err := markdown.LoadMarkdownPost(r.Context(), paths.PostsMarkdownPrefix+filename)
-	if err != nil {
-		p.Logger.Warn("blog post not found", "filename", filename, "err", err, "path", r.URL.Path)
-		w.WriteHeader(http.StatusNotFound)
-		return pages.ErrorPage("This page does not exist.").Render(r.Context(), w)
-	}
-
-	if !post.Metadata.Published {
-		w.WriteHeader(http.StatusNotFound)
-		return pages.ErrorPage("This page does not exist.").Render(r.Context(), w)
-	}
-
 	allPosts, err := markdown.LoadMarkdownPosts(r.Context())
 	if err != nil {
-		allPosts = nil
+		return err
 	}
 
-	var prev, next *models.BlogPost
-	for i, p := range allPosts {
-		if p.Filename == filename {
+	var post, prev, next *models.BlogPost
+	for i, entry := range allPosts {
+		if entry.Filename == filename {
+			post = entry
 			if i > 0 {
 				next = allPosts[i-1]
 			}
@@ -107,6 +96,10 @@ func (p PageHandler) HandleBlogPostPage(w http.ResponseWriter, r *http.Request) 
 			}
 			break
 		}
+	}
+	if post == nil {
+		w.WriteHeader(http.StatusNotFound)
+		return pages.ErrorPage("This page does not exist.").Render(r.Context(), w)
 	}
 
 	siteOnce.Do(loadSiteMeta)

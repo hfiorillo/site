@@ -17,11 +17,11 @@ const (
 	Feed              = "/feed.xml"
 	Sitemap           = "/sitemap.xml"
 
-	// Markdown content base names passed to markdown.LoadMarkdownPost.
-	AboutMeMarkdown     = AboutMe + "/aboutme"
-	PicturesMarkdown    = Pictures + "/pictures"
-	WorkMarkdown        = Work + "/work"
-	PostsMarkdownPrefix = "/posts/"
+	// Standalone Markdown sources and the separate published-post collection.
+	AboutMeMarkdown  = "./content/aboutme/aboutme.md"
+	PicturesMarkdown = "./content/pictures/pictures.md"
+	WorkMarkdown     = "./content/work/work.md"
+	PostsDirectory   = "./content/posts"
 
 	// URL query parameters.
 	BlogQueryTag = "tag"

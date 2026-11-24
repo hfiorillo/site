@@ -77,27 +77,26 @@ func main() {
 		IdleTimeout:       60 * time.Second,
 	}
 
-	go func() {
-		slog.Info(fmt.Sprintf("application running: http://localhost%s", cfg.Port))
-		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			slog.Error("server error", logging.ErrAttr(err))
-		}
-	}()
+	stop, cancelSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancelSignals()
+	if err := serve(stop, server); err != nil {
+		logger.Error("server error", logging.ErrAttr(err))
+		os.Exit(1)
+	}
+}
 
-	stop := make(chan os.Signal, 1)
-	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
-
-	<-stop
-
-	slog.Info("Shutting down server...")
+func serve(stop context.Context, server *http.Server) error {
+	done := make(chan error, 1)
+	go func() { done <- server.ListenAndServe() }()
+	select {
+	case err := <-done:
+		return err
+	case <-stop.Done():
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-
-	if err := server.Shutdown(ctx); err != nil {
-		slog.Error("Server shutdown failed", "error", err)
-		os.Exit(1)
-	}
+	return server.Shutdown(ctx)
 }
 
 func public() http.Handler {

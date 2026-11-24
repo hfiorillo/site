@@ -52,8 +52,6 @@ The ingress manifest alone is useless, it requires an Ingress Controller which l
 
 A deep dive into ingress and ingress controllers can be found [here](https://oteemo.com/2019/10/28/ingress-101-what-is-kubernetes-ingress-why-does-it-exist/).
 
-![Ingress](/img/kubernetes/ingress.png)
-
 Reverse proxies have been around for years, as such there is a plethora of ingress controllers to choose from, here are a few worthy mentions:
 
 - [NGINX Ingress Controller](https://github.com/kubernetes/ingress-nginx)
@@ -66,8 +64,6 @@ The choice of ingress controller for my cluster is Traefik, this comes as defaul
 - All major protocols are supported and can be flexibly managed using configurable middle wares; load balancing, rate-limiting, circuit-breakers, mirroring and authentication.
 - Supports SSL termination and can be used with an ACME provider such as [Lets Encrypt](https://letsencrypt.org/) for automatic certificate generation.
 
-![https://traefik.io/traefik/#:~:text=Traefik is a leading modern,that makes deploying microservices easy.&text=It also comes with a,west service communication and more](/img/kubernetes/diagram.png).
-
 # Ingress Demo
 
 # Pre-requisites
@@ -77,43 +73,21 @@ The choice of ingress controller for my cluster is Traefik, this comes as defaul
 
 # Viewing the Traefik Dashboard
 
-So we can begin by checking our nodes are up and running `kubectl get nodes` and your output should look something like this:
-
-![kubectl get nodes](/img/kubernetes/ingress-post/getnodes.png)
-
-Lets take a look at what is running on our k3s cluster `kubectl -n kube-system get all`
-
-![kubectl get all](/img/kubernetes/ingress-post/getall1.png)
-
-Everything is running fine (ignore kubernetes-dashboard in CrashLoopBackOff 😉 ) and you can see that there is already a pod created containing Traefik.
+First run `kubectl get nodes` and check that the nodes show `Ready`. Then run `kubectl -n kube-system get all` and look for the Traefik pod.
 
 In k3s the Traefik web UI dashboard is disabled due to its lightweight nature. We can enable this dashboard by editing the config map for Traefik.
 
-Lets see what the config map is called for Traefik by running `kubectl -n kube-system describe deploy traefik` to show the Traefik deployment:
-
-![kubectl describe traefik](/img/kubernetes/ingress-post/describetraefik.png)
+Let's find the config map by running `kubectl -n kube-system describe deploy traefik`.
 
 Under volumes, we can see the ConfigMap and it's name is traefik. Another way we can view the config map is by running `kubectl -n kube-system get cm`
 
-![kubectl get cm](/img/kubernetes/ingress-post/getcm.png)
-
-Okay so we know the config map name and that the Traefik dashboard is not enabled on the k3s by default. We can enable it by editing the config map to include the dashbaord. First lets run `kubectl -n kube-system edit cm traefik` to begin editing, this should bring up the following output.
-
-However, yours will not contain the `[api]` + `dashboard = true` you will need to enter this into the config map in the same way as I have done here and then save + exit.
-
-![edit configmap](/img/kubernetes/ingress-post/editcm.png)
+Run `kubectl -n kube-system edit cm traefik`. In the Traefik TOML configuration inside the ConfigMap, set `dashboard = true` under `[api]`, then save and exit.
 
 After you're done editing, the old pod will still be running based off the old config map. We need to reploy the traefik pod with the new config map, lets do this by running `kubectl -n kube-system scale deploy traefik --replicas 0` then we can see that the pod is terminating.
 
-![deploy0]/img/kubernetes/ingress-post/deploy0.png)
-
 Then lets recreate the pod with the new config map by running `kubectl -n kube-system scale deploy traefik --replicas 1` and allow a minute or two to finish up creating the pod.
 
-![deploy1](/img/kubernetes/ingress-post/deploy1.png)
-
-Now, to view the Traefik dashboard we will need to use port forwarding on the traefik pod to view it locally on our own device. Open a new tab on your shell and run the following `kubectl -n kube-system port-forward deployment/traefik 8080` whilst this contiues to port forward, opening up `[localhost:8080](http://localhost:8080)` in your browser should return the Traefik dashboard:
-
-![traefik dashboard](/img/kubernetes/ingress-post/traefikdash.png)
+To view the Traefik dashboard locally, open a new shell tab and run `kubectl -n kube-system port-forward deployment/traefik 8080`. Leave it running and open [localhost:8080](http://localhost:8080) in your browser.
 
 Here, we can see that there are no front ends or backends as we don't currently have an Ingress set up.
 
@@ -125,13 +99,9 @@ First lets create the web application in our cluster and grab the nginx image:
 
 `kubectl create deploy nginx --image nginx`
 
-![nginx](/img/kubernetes/ingress-post/deploynginx.png)
-
 Now we can expose the nginx deployment using a service, in this case we can use ClusterIP as the service type and on port 80 `kubectl expose deploy nginx --port 80`
 
-We can check the service by running `kubectl get svc` this will return the following.
-
-![expose nginx](/img/kubernetes/ingress-post/exposenginx.png)
+Run `kubectl get svc` and look for `nginx` with type `ClusterIP` and port `80`.
 
 Here we have exposed the nginx service using ClusterIP with the corresponding IP on port 80 BUT this is still only accessible from within the cluster so we cannot access this externally. You can now create the ingress YAML manifest (or you can use the one below):
 
@@ -156,15 +126,9 @@ I saved mine within a folder called `example` and named it `ingress.yaml`
 
 Next let's create the ingress `kubectl create -f example/ingress.yaml` and we can see the ingress creation by running `kubectl describe ing nginx`.
 
-![describe nginx](/img/kubernetes/ingress-post/describenginx.png)
-
 We can also see on the Traefik dashboard that an Ingress rule has been created.
 
-![traefikdash](/img/kubernetes/ingress-post/traefiking.png)
-
 Now we have created the ingress service we should be able to access it, we can confirm that this has been exposed by heading to the IP of any of our nodes on our browser. Here they should display the nginx Welcome Page.
-
-![nginxwec](/img/kubernetes/ingress-post/nginxwelc.png)
 
 **Congratulations, you have deployed your ingress resource successfully!**
 

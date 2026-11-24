@@ -23,6 +23,8 @@ tasks:
     - templ generate --watch --cmd="go run main.go" --proxy="http://localhost:3000"
 
   new-post:
+    env:
+      POST_TITLE: '{{.TITLE | default ""}}'
     cmds:
     - scripts/newpost.sh
 
@@ -30,6 +32,7 @@ tasks:
     desc: "Convert all .HEIC images in public/images/ to .jpg"
     cmds:
     - scripts/images.sh
+    - python3 scripts/photo_gps.py --strip
     - task: gallery
   gallery:
     desc: "Build cached WebP gallery previews (requires cwebp; brew install webp)"

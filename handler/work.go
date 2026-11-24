@@ -10,7 +10,7 @@ import (
 
 func (p PageHandler) HandleWork(w http.ResponseWriter, r *http.Request) error {
 	siteOnce.Do(loadSiteMeta)
-	work, err := markdown.LoadMarkdownPost(r.Context(), paths.WorkMarkdown)
+	work, err := markdown.LoadPage(r.Context(), paths.WorkMarkdown)
 	if err != nil {
 		p.Logger.Error("failed to load work", "err", err, "path", r.URL.Path)
 		return err

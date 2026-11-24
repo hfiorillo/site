@@ -1,11 +1,37 @@
 name: Build and Deploy to Cloud Run
 
 on:
+  pull_request:
+    branches: ['main']
   push:
     branches: ['main']
 
 jobs:
+  verify:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - name: Check public photo metadata
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libimage-exiftool-perl
+          python3 scripts/photo_gps.py
+      - name: Generate templates and check Go
+        run: |
+          go run github.com/a-h/templ/cmd/templ@"$(go list -m -f '{{.Version}}' github.com/a-h/templ)" generate
+          go test -race ./...
+          go vet ./...
+
   deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: 'read'
     runs-on: ubuntu-latest

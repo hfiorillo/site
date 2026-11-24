@@ -87,9 +87,7 @@ Total cost for my set up came to around £200, I used Raspberry Pi 4B - 1 x 4GB 
 
 ## Assembling the cluster
 
-Follow through the Raspberry Pi assembly process for your cluster case. If you have a network switch, connect up the Ethernet cables to your Raspberry Pi's. Connecting via ethenet allows any data-intensive applciations to exchange instruction without being hampered by wireless LAN or other network traffic, not essential but it is nice. and they should look a little something like this. 
-
-![Pi-Cluster](/img/kubernetes/picluster.jpg)
+Follow the assembly instructions for your cluster case. If you have a network switch, connect each Pi to it with an Ethernet cable. It's not essential, but it keeps the cluster traffic off the Wi-Fi.
 
 ## Setting up the Operating System
 
@@ -98,8 +96,6 @@ My OS of choice was the official [Rasperry Pi OS Lite](https://www.raspberrypi.o
 **Flashing the OS:**
 
 This process can be done via [Etcher](https://www.balena.io/etcher/). Simply plug in your microSD card reader, flash the `.zip` image file of your chosen OS to the microSD card.
-
-![Etcher Flashing Disk](/img/kubernetes/etcher.jpg)
 
 **Manual process of flashing your microSD card using CLI:**
 
@@ -159,9 +155,7 @@ Or not, this process needs to be repeated for each Raspberry Pi in the cluster.
 
 ## Finding Raspberry Pi's on your network
 
-Once all the Pi's have their subsequent microSD cards flashed, plug them in and power them on, allow them a few minutes to fully boot. Now we need to find them on our network; you can have a look on your router to see any new registered devices and their subsequent IP addresses or install a network scanner - I personally use [Angry IP Scanner](https://angryip.org/) as seen below, but you are free to use `nmap` or other networking mapping tools. Scan your network in the range of /24. For instance, my router IP was 192.168.1.1 and I scanned 192.168.1.1/24 to find all the devices on my network. The default Raspberry Pi hostname should be something like `raspberrypi.local` . Look for the corresponding IP addresses and make note.Locate all the Raspberry Pi's addresses and make note.
-
-![Angry IP Scanner](../../public/img/kubernetes/angryip.png)
+Once the cards are flashed, plug them into the Pis, power them on and give them a few minutes to boot. Check your router's list of connected devices for the Pis and make a note of their IP addresses. I used [Angry IP Scanner](https://angryip.org/) on my home network for this bit.
 
 ## Setting up SSH Keys
 
@@ -209,11 +203,7 @@ cp -R inventory/sample inventory/my-cluster # copies the investory directory fro
 
 Open up the repository in a text editor and edit the Ansible inventory `hosts.ini` file to include the IP address of your 'master' and 'worker' nodes.
 
-![Ansible hosts](/img/kubernetes/ansible-host.png)
-
-Next, make sure to edit `inventory/my-cluster/group_vars/all.yml` to match your environment. It should look something like this: 
-
-![Ansible all](/img/kubernetes/ansible-all.png)
+Next, edit `inventory/my-cluster/group_vars/all.yml` to match your environment.
 
 Now run the following command and wait:
 

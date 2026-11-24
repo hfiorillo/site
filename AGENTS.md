@@ -31,8 +31,8 @@ Personal blog at `https://blog.fiorillo.xyz`, served by Go on Google Cloud Run. 
 - Tailwind CSS v4, daisyUI v5 and the typography plugin.
 - Alpine.js provides interactivity. There is no htmx dependency; do not add a framework just because a new version is available.
 - Currently Alpine loads from jsDelivr and Geist from Google Fonts in `view/layout/app.templ`; do not assume these are self-hosted.
-- GitHub Actions builds the Docker image, pushes it to Google Artifact Registry and deploys it to Cloud Run on pushes to `main`.
-- Project builds select Go 1.27.3 via `go.mod`; Docker uses the same compiler and a digest-pinned Debian 13 distroless runtime. Keep these patched together.
+- GitHub Actions checks public photo metadata, Go race tests and vet on PRs and pushes to `main`. Only verified pushes to `main` build, scan, publish and deploy the Cloud Run image.
+- Project builds select Go 1.27.4 via `go.mod`; Docker uses the same compiler and a digest-pinned Debian 13 distroless runtime. Keep these patched together.
 
 ## Where changes belong
 
@@ -73,7 +73,7 @@ Prefer Markdown/YAML edits for content changes. Change Go or templates when beha
 
 - Post photos live under `public/images/posts/{post-slug}/`. Keep post images sharp; do not apply gallery-level compression to them.
 - Avoid a proliferation of sizes and formats. The current design uses the existing post image plus **one gallery WebP preview per distinct image**.
-- `task images` runs HEIC-to-JPEG conversion and then `task gallery`. Conversion currently uses macOS `sips`, caps the longest edge at 1600 pixels, and deletes a HEIC only after successful conversion and validation. Preserve this failure protection.
+- Keep camera masters outside `public/`. `task images` converts HEICs with macOS `sips`, removes GPS from publication copies with ExifTool (without recompression), then runs `task gallery`. Conversion caps the longest edge at 1600 pixels and deletes a HEIC only after successful conversion and validation.
 - `task gallery` requires `cwebp` (macOS: `brew install webp`). It scans JPG/JPEG/PNG files in published posts' image folders, including photos not embedded in the Markdown.
 - Gallery generation normalises EXIF orientation without altering source images, creates previews up to 720 pixels wide at quality 72, and writes `content/pictures/gallery.json` plus hashed files in `public/gallery/`.
 - Reuse unchanged previews and prune only obsolete generated previews. Never remove source photos as gallery cleanup.
@@ -87,7 +87,7 @@ Common existing commands:
 
 ```sh
 task run         # Air development server; default port 3001
-task new-post    # Scaffold a post
+task new-post TITLE="Post title"  # Scaffold an unpublished draft with a unique slug
 task images      # Convert HEIC files, then regenerate the gallery
 task gallery     # Regenerate gallery previews and manifest only
 ```

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/hfiorillo/site/models"
+	"github.com/hfiorillo/site/paths"
 	"github.com/yuin/goldmark"
 	highlighting "github.com/yuin/goldmark-highlighting/v2"
 	"github.com/yuin/goldmark-meta"
@@ -24,8 +25,6 @@ import (
 )
 
 const (
-	contentDir        = "./content"
-	postsDir          = contentDir + "/posts"
 	avgWordsPerMinute = 200
 	markdownExtension = ".md"
 	dateFormat        = "2006-01-02"
@@ -38,8 +37,6 @@ var (
 	postsMu      sync.RWMutex
 	postsCacheAt time.Time
 	cacheTTL     = 60 * time.Second
-	postsPathMu  sync.RWMutex
-	postsPathMap map[string]string
 )
 
 func init() {
@@ -57,42 +54,6 @@ func init() {
 			html.WithUnsafe(),
 		),
 	)
-	buildPathMap()
-}
-
-func buildPathMap() {
-	m := make(map[string]string)
-	filepath.WalkDir(contentDir, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if !d.IsDir() && strings.HasSuffix(d.Name(), markdownExtension) {
-			name := strings.TrimSuffix(d.Name(), markdownExtension)
-			m[name] = path
-		}
-		return nil
-	})
-	postsPathMu.Lock()
-	postsPathMap = m
-	postsPathMu.Unlock()
-}
-
-func findPostPath(targetBase string) (string, error) {
-	postsPathMu.RLock()
-	path, ok := postsPathMap[targetBase]
-	postsPathMu.RUnlock()
-	if ok {
-		return path, nil
-	}
-
-	buildPathMap()
-	postsPathMu.RLock()
-	path = postsPathMap[targetBase]
-	postsPathMu.RUnlock()
-	if path == "" {
-		return "", fmt.Errorf("post '%s' not found", targetBase)
-	}
-	return path, nil
 }
 
 func calculateReadTime(text string) int {
@@ -103,22 +64,15 @@ func calculateReadTime(text string) int {
 	return int(math.Ceil(float64(wordCount) / float64(avgWordsPerMinute)))
 }
 
-func LoadMarkdownPost(ctx context.Context, fileName string) (*models.BlogPost, error) {
-	targetBase := filepath.Base(fileName)
-
-	path, err := findPostPath(targetBase)
-	if err != nil {
-		return nil, err
-	}
-
-	if ctx.Err() != nil {
-		return nil, ctx.Err()
-	}
-
-	return loadParsedPost(ctx, path, targetBase)
+// LoadPage loads a standalone page from its configured content path.
+func LoadPage(ctx context.Context, path string) (*models.BlogPost, error) {
+	return loadParsedPost(ctx, path, strings.TrimSuffix(filepath.Base(path), markdownExtension))
 }
 
 func LoadMarkdownPosts(ctx context.Context) ([]*models.BlogPost, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	postsMu.RLock()
 	if postsCache != nil && time.Since(postsCacheAt) < cacheTTL {
 		defer postsMu.RUnlock()
@@ -148,11 +102,12 @@ func LoadMarkdownPosts(ctx context.Context) ([]*models.BlogPost, error) {
 }
 
 func loadPostsUncached(ctx context.Context) ([]*models.BlogPost, error) {
-	var posts []*models.BlogPost
+	posts := []*models.BlogPost{}
+	slugs := make(map[string]string)
 
-	err := filepath.WalkDir(postsDir, func(path string, d fs.DirEntry, err error) error {
+	err := filepath.WalkDir(paths.PostsDirectory, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return nil
+			return err
 		}
 		if d.IsDir() || !strings.HasSuffix(d.Name(), markdownExtension) {
 			return nil
@@ -163,10 +118,13 @@ func loadPostsUncached(ctx context.Context) ([]*models.BlogPost, error) {
 		}
 
 		filenameWithoutExt := strings.TrimSuffix(d.Name(), markdownExtension)
+		if previous, ok := slugs[filenameWithoutExt]; ok {
+			return fmt.Errorf("duplicate post slug %q: %s and %s", filenameWithoutExt, previous, path)
+		}
+		slugs[filenameWithoutExt] = path
 		post, err := loadParsedPost(ctx, path, filenameWithoutExt)
 		if err != nil {
-			fmt.Printf("Warning: could not parse markdown for file %s: %v\n", d.Name(), err)
-			return nil
+			return fmt.Errorf("loading %s: %w", path, err)
 		}
 
 		if !post.Metadata.Published {

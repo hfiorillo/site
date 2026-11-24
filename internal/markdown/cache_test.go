@@ -4,34 +4,10 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
-	"time"
-
-	"github.com/hfiorillo/site/paths"
 )
-
-func TestMissingPostDoesNotBlockLaterLookups(t *testing.T) {
-	t.Chdir("../..")
-	buildPathMap()
-	done := make(chan error, 1)
-	go func() {
-		if _, err := LoadMarkdownPost(context.Background(), paths.PostsMarkdownPrefix+"definitely-not-a-real-post"); err == nil {
-			done <- os.ErrExist
-			return
-		}
-		_, err := LoadMarkdownPost(context.Background(), paths.PostsMarkdownPrefix+"west-coast-ireland")
-		done <- err
-	}()
-	select {
-	case err := <-done:
-		if err != nil {
-			t.Fatal(err)
-		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("post lookup deadlocked")
-	}
-}
 
 func TestParsedCacheReuseAndInvalidation(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "post.md")
@@ -72,21 +48,18 @@ func TestParsedCacheReuseAndInvalidation(t *testing.T) {
 	}
 }
 
-func TestListingAndDetailShareParsedPost(t *testing.T) {
-	t.Chdir("../..")
-	buildPathMap()
-	posts, err := LoadMarkdownPosts(context.Background())
-	if err != nil {
-		t.Fatal(err)
+func TestDuplicatePostSlug(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, year := range []string{"2025", "2026"} {
+		dir := filepath.Join("content", "posts", year)
+		if err := os.MkdirAll(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "same.md"), []byte("---\ntitle: Test\ndate: "+year+"-01-01\npublished: true\n---\nBody\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if len(posts) == 0 {
-		t.Fatal("no posts")
-	}
-	post, err := LoadMarkdownPost(context.Background(), paths.PostsMarkdownPrefix+posts[0].Filename)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if post != posts[0] {
-		t.Fatal("detail reparsed a cached listing post")
+	if posts, err := loadPostsUncached(t.Context()); err == nil || !strings.Contains(err.Error(), "duplicate post slug") || len(posts) != 0 {
+		t.Fatalf("expected duplicate slug error without partial posts, got %v, %v", posts, err)
 	}
 }

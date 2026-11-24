@@ -85,7 +85,7 @@ func (p PageHandler) HandleFeed(w http.ResponseWriter, r *http.Request) error {
 func (p PageHandler) HandleSitemap(w http.ResponseWriter, r *http.Request) error {
 	posts, err := markdown.LoadMarkdownPosts(r.Context())
 	if err != nil {
-		posts = nil
+		return err
 	}
 
 	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
