@@ -30,6 +30,8 @@ const (
 	// Static asset paths (served from the embedded /public tree).
 	PublicAssets = "/public/"
 	Styles       = "/public/styles.css"
+	Script       = "/public/site.js"
+	Font         = "/public/geist-latin-v5.woff2"
 	Favicon      = "/public/favicon.svg"
 	Avatar       = "/public/images/harryfiorilloxyz-removebg-preview.png"
 
@@ -38,9 +40,8 @@ const (
 	RoutesYAML = "./content/routes/routes.yml"
 )
 
-// StylesURL is set from the embedded stylesheet before the HTTP server starts.
-// Its content hash keeps browsers and CDNs from reusing CSS from an older build.
-var StylesURL = Styles
+// These URLs are fingerprinted from the embedded assets before the server starts.
+var StylesURL, ScriptURL = Styles, Script
 
 const (
 	// GalleryManifest contains the precomputed, published-post gallery.

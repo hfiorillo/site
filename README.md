@@ -52,7 +52,10 @@ description: Short description.
 Content here...
 ```
 
-Images go in `public/images/posts/{slug}/` and are referenced as `/public/images/posts/{slug}/photo.jpg`.
+Keep draft photos outside `public/`. Published images go in `public/images/posts/{slug}/`
+and are referenced as `/public/images/posts/{slug}/photo.jpg`. Direct post photos
+require a published slug; previews must belong to the published gallery. CI rejects
+unpublished post media and obsolete previews. Unpublishing cannot revoke cached copies.
 
 ## Adding a route
 
@@ -76,10 +79,17 @@ existing detail URLs redirect there too.
 docker build -t site .
 ```
 
-Pull requests to `main` run the photo metadata check, Go race tests and vet.
+Pull requests to `main` run the photo metadata check, Go race tests, vet and govulncheck.
 On pushes to `main`, those checks must pass before the image is built, scanned
 and deployed to Cloud Run.
 
+The `deploy` job runs in the `google` environment and uses `GCP_CREDENTIALS` for
+Google Cloud and Artifact Registry authentication after the image passes its
+scan. This GitHub secret contains the deployment service account’s JSON key.
+
+The site serves its own script and Geist variable fonts (Latin and Latin Extended,
+Google Fonts v5, licence in `public/geist-OFL.txt`). CSP permits local scripts,
+style attributes for author content and map frames from `www.komoot.com`.
 
 ## Photo gallery
 

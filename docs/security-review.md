@@ -34,12 +34,10 @@ The templ compiler in Docker now matches the application's templ dependency (0.3
 ## Limits and follow-up
 
 - Trivy retains one low-priority Docker configuration warning: no Docker `HEALTHCHECK`. Cloud Run uses platform probes rather than a shell health check in this shell-free image. The deployed probe configuration was not audited or changed.
-- The CSP deliberately does not restrict script sources or remove inline execution: existing Alpine expressions and author-written embeds need a separate compatibility migration before a strict script policy can be introduced. It is not a complete XSS policy.
+- See [production configuration](../README.md#building-for-production) for the current browser policy and deployment identity requirements.
 - Markdown raw HTML is intentionally trusted author content. There is no public content-editing or upload endpoint. Do not reuse this rendering path for untrusted submissions without sanitisation.
-- Alpine and fonts still load from third-party CDNs. npm audit covers the locked build dependencies, not those remote assets.
-- Files in `public/` are public even if they are not linked in a gallery. Hiding a draft does not make an image URL private; do not put sensitive files there.
+- Follow the [publication rules for photos](../README.md#adding-a-blog-post). Other static files under `public/` are public even without links.
 - Secret scanning covered the current working tree and final image, not all Git history or cloud secret/IAM configuration.
-- The Google deployment still uses the existing service-account key. Workload Identity Federation would remove that long-lived credential, but requires a separately configured Google trust relationship and workflow settings.
 - The revised workflow has not been executed on GitHub. Local build and runtime checks do not validate the repository's cloud credentials or permissions.
 - Pin updates need maintenance. Re-run these checks when changing dependencies or base-image/action revisions; a clean result only covers known advisories at scan time.
 

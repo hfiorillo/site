@@ -29,10 +29,9 @@ Personal blog at `https://blog.fiorillo.xyz`, served by Go on Google Cloud Run. 
 - `a-h/templ`: edit `.templ` sources; generated `*_templ.go` files are ignored by Git.
 - Goldmark with YAML front matter and intentionally enabled raw HTML for trusted author-written content and embeds.
 - Tailwind CSS v4, daisyUI v5 and the typography plugin.
-- Alpine.js provides interactivity. There is no htmx dependency; do not add a framework just because a new version is available.
-- Currently Alpine loads from jsDelivr and Geist from Google Fonts in `view/layout/app.templ`; do not assume these are self-hosted.
-- GitHub Actions checks public photo metadata, Go race tests and vet on PRs and pushes to `main`. Only verified pushes to `main` build, scan, publish and deploy the Cloud Run image.
-- Project builds select Go 1.27.4 via `go.mod`; Docker uses the same compiler and a digest-pinned Debian 13 distroless runtime. Keep these patched together.
+- `public/site.js` handles the theme, progress and native photo dialog. Scripts and Geist are self-hosted; CSP blocks inline JavaScript.
+- GitHub Actions checks photo metadata, Go race tests, vet and govulncheck on PRs and pushes to `main`. Only verified pushes to `main` build, scan, publish and deploy the Cloud Run image.
+- Project builds select Go 1.27.5 via `go.mod`; Docker uses the same compiler and a digest-pinned Debian 13 distroless runtime. Keep these patched together.
 
 ## Where changes belong
 
@@ -42,7 +41,7 @@ Personal blog at `https://blog.fiorillo.xyz`, served by Go on Google Cloud Run. 
 | `content/posts/{year}/*.md` | Blog content and front matter |
 | `content/routes/routes.yml` | Route metadata, Komoot links and packlists |
 | Other folders in `content/` | Standalone page content |
-| `main.go` | Router, server lifecycle, embedded static assets and stylesheet fingerprint |
+| `main.go` | Router, server lifecycle, embedded assets and CSS/JS fingerprints |
 | `handler/` | HTTP handlers split by blog, work, pictures, routes, feeds and site metadata |
 | `internal/markdown/` | Parsing, post discovery and shared parsed-post cache |
 | `models/` | Shared content and page metadata types |
@@ -108,7 +107,7 @@ go build -a -o .build/site .
 - For content edits, check front matter, dates, links and affected rendered pages. Do not rewrite unrelated text.
 - For layout/CSS changes, inspect the affected pages at desktop/mobile sizes and in both themes using the existing preview where possible.
 - Tailwind inputs explicitly include `.templ` and Markdown via `@source` in `view/css/app.css`. Retain these declarations: production compiles CSS before generating Go templates. Verify newly introduced classes reach the compiled CSS.
-- Edit CSS source, not just its generated output. Preserve the stylesheet fingerprint based on embedded CSS bytes to prevent stale deployed styling.
+- Edit CSS source, not just its generated output. Preserve the CSS and script fingerprints based on embedded bytes.
 - `//go:embed public` means asset changes require a rebuild and deployment. Check filename casing and committed assets when diagnosing production 404s.
 - Air watches content, templates, CSS and supported image types, excluding generated CSS/Go output to avoid loops. Keep those exclusions; configuration changes may require restarting Air.
 

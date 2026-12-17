@@ -28,6 +28,7 @@ jobs:
           go run github.com/a-h/templ/cmd/templ@"$(go list -m -f '{{.Version}}' github.com/a-h/templ)" generate
           go test -race ./...
           go vet ./...
+          go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
   deploy:
     needs: verify
@@ -41,19 +42,6 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-
-      - name: Google Auth
-        id: auth
-        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
-        with:
-          credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
-
-      - name: Docker Auth
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
-        with:
-          registry: '${{ vars.GAR_LOCATION }}-docker.pkg.dev'
-          username: _json_key
-          password: ${{ secrets.GCP_CREDENTIALS }}
 
       - name: Build Container
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
@@ -72,6 +60,18 @@ jobs:
           scanners: vuln,secret
           severity: HIGH,CRITICAL
           exit-code: '1'
+
+      - name: Google Auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
+
+      - name: Docker Auth
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: '${{ vars.GAR_LOCATION }}-docker.pkg.dev'
+          username: _json_key
+          password: ${{ secrets.GCP_CREDENTIALS }}
 
       - name: Publish Scanned Container
         env:
