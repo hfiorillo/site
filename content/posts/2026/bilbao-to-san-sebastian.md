@@ -68,7 +68,7 @@ Spirits boosted, we ploughed on. We could now see San Sebastián way off in the 
 We were done. 🏁🏁🏁
 
 <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0;">
-  <img src="/public/images/posts/bilbao-to-san-sebastian/IMG_0347.jpg" alt="Circle wood loch ness" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
-  <img src="/public/images/posts/bilbao-to-san-sebastian/IMG_0330.jpg" alt="Descent loch ness through forest tracks" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
-  <img src="/public/images/posts/bilbao-to-san-sebastian/IMG_0317.jpg" alt="View of loch ness up top" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
+  <img src="/public/images/posts/bilbao-to-san-sebastian/IMG_0347.jpg" alt="Sharing a slice of cake with wooden forks" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
+  <img src="/public/images/posts/bilbao-to-san-sebastian/IMG_0330.jpg" alt="San Sebastián’s bay and beach seen over the rooftops" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
+  <img src="/public/images/posts/bilbao-to-san-sebastian/IMG_0317.jpg" alt="Looking down across a grassy slope towards the town and sea" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
 </div>

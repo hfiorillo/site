@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/hfiorillo/site/internal/gallery"
 	"github.com/hfiorillo/site/models"
 	"github.com/hfiorillo/site/paths"
 	"github.com/yuin/goldmark"
@@ -170,9 +171,9 @@ func ParseMarkdown(fileContent []byte, filename string) (*models.BlogPost, error
 
 	html := addImgAttrs(contentHTML.String())
 
-	headers, err := ParseHeaders(fileContent)
+	headers, alts, err := indexArticle(html)
 	if err != nil {
-		return nil, fmt.Errorf("parsing headers for '%s': %w", filename, err)
+		return nil, fmt.Errorf("indexing article %q: %w", filename, err)
 	}
 
 	return &models.BlogPost{
@@ -184,6 +185,7 @@ func ParseMarkdown(fileContent []byte, filename string) (*models.BlogPost, error
 		Metadata:        metadata,
 		ReadTimeMinutes: calculateReadTime(string(fileContent)),
 		Headers:         headers,
+		PhotoAlts:       alts,
 	}, nil
 }
 
@@ -251,10 +253,19 @@ func toStringSlice(v interface{}) []string {
 var imageTags = regexp.MustCompile(`(?is)<img\b(?:[^>"']|"[^"]*"|'[^']*')*>`)
 var imageLoading = regexp.MustCompile(`(?i)\sloading\s*=`)
 var imageDecoding = regexp.MustCompile(`(?i)\sdecoding\s*=`)
+var imageSize = regexp.MustCompile(`(?i)\s(?:width|height)\s*=`)
+var imageSource = regexp.MustCompile(`(?i)\ssrc\s*=\s*["']([^"']+)["']`)
 
 func addImgAttrs(html string) string {
 	return imageTags.ReplaceAllStringFunc(html, func(tag string) string {
 		attrs := ""
+		if !imageSize.MatchString(tag) {
+			if src := imageSource.FindStringSubmatch(tag); src != nil {
+				if photo, ok := gallery.Photos()[src[1]]; ok {
+					attrs = fmt.Sprintf(` width="%d" height="%d"`, photo.Width, photo.Height)
+				}
+			}
+		}
 		if !imageLoading.MatchString(tag) {
 			attrs += ` loading="lazy"`
 		}

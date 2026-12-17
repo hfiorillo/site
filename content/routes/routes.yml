@@ -1,6 +1,7 @@
 - name: Badger Divide (Reverse)
   slug: badger-divide
-  location: Scotland - Glasgow to Inverness
+  post_slug: badger-divide-reversed
+  location: Glasgow to Inverness, Scotland
   date: 2026-04-01
   route_url: https://www.komoot.com/tour/2765576526?share_token=aeEF5Pl2JatZTdo7S5zQg1a9UiltknUT1i2OaxChKqmmW1rW9B
   packlist: https://lighterpack.com/r/tjgsqt
@@ -8,7 +9,8 @@
   elevation_gain: 5330
 - name: West Coast of Ireland (Wild Atlantic Way)
   slug: west-coast-of-ireland
-  location: Ireland - Cork to Derry
+  post_slug: west-coast-ireland
+  location: Cork to Derry, Ireland
   date: 2026-07-26
   route_url: https://www.komoot.com/tour/3262934167?share_token=amNZ4LP79seBtYu33xsaTN23Krns8sCsGNRwiwQtLUKFDT9QsU
   packlist: https://lighterpack.com/r/552vh6
@@ -16,8 +18,9 @@
   elevation_gain: 6104
 - name: Camino del Norte - Bilbao to San Sebastián
   slug: bilbao-to-san-sebastian
+  post_slug: bilbao-to-san-sebastian
   date: 2026-03-01 # Month only; the route pages display March 2026.
-  location: Basque Country, Spain - Bilbao to San Sebastián
+  location: Basque Country, Spain
   distance_km: 126.339
   elevation_gain: 3519
   packlist: https://lighterpack.com/r/1mcfue

@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -20,6 +21,7 @@ import (
 	"github.com/hfiorillo/site/internal/markdown"
 	"github.com/hfiorillo/site/models"
 	"github.com/hfiorillo/site/paths"
+	"gopkg.in/yaml.v2"
 )
 
 func main() {
@@ -36,6 +38,14 @@ func generate() error {
 	}
 	posts, err := markdown.LoadMarkdownPosts(context.Background())
 	if err != nil {
+		return err
+	}
+	descriptions := make(map[string]string)
+	data, err := os.ReadFile(paths.GalleryDescriptions)
+	if err != nil {
+		return err
+	}
+	if err := yaml.UnmarshalStrict(data, &descriptions); err != nil {
 		return err
 	}
 	outputDir := strings.TrimPrefix(paths.GalleryAssets, "/")
@@ -72,17 +82,9 @@ func generate() error {
 				continue
 			}
 			seen[key] = true
-			f, err := os.Open(source)
+			cfg, _, err := image.DecodeConfig(bytes.NewReader(raw))
 			if err != nil {
-				return err
-			}
-			cfg, _, decodeErr := image.DecodeConfig(f)
-			closeErr := f.Close()
-			if decodeErr != nil {
-				return fmt.Errorf("decoding %s: %w", source, decodeErr)
-			}
-			if closeErr != nil {
-				return closeErr
+				return fmt.Errorf("decoding %s: %w", source, err)
 			}
 			orientation := jpegOrientation(raw)
 			if orientation >= 5 {
@@ -102,7 +104,17 @@ func generate() error {
 				return err
 			}
 			previews += info.Size()
-			photo := models.GalleryPhoto{Original: paths.PostImages + post.Filename + "/" + entry.Name(), Preview: paths.GalleryAssets + filename, Title: post.Title, PostURL: paths.Blog + "/" + post.Filename, Width: cfg.Width, Height: cfg.Height}
+			name := post.Filename + "/" + entry.Name()
+			original := paths.PostImages + name
+			alt := post.PhotoAlts[original]
+			if alt == "" {
+				alt = descriptions[name]
+			}
+			if alt == "" {
+				fmt.Fprintf(os.Stderr, "Missing photo description: add %s to %s or an alt in the post\n", name, paths.GalleryDescriptions)
+				alt = fmt.Sprintf("Photo %d from %s", count+1, post.Title)
+			}
+			photo := models.GalleryPhoto{Original: original, Preview: paths.GalleryAssets + filename, Title: post.Title, PostURL: paths.Blog + "/" + post.Filename, Width: cfg.Width, Height: cfg.Height, Alt: alt}
 
 			year := post.Date.Year()
 			if len(groups) == 0 || groups[len(groups)-1].Year != year {
@@ -113,7 +125,7 @@ func generate() error {
 			count++
 		}
 	}
-	data, err := json.MarshalIndent(groups, "", "  ")
+	data, err = json.MarshalIndent(groups, "", "  ")
 	if err != nil {
 		return err
 	}

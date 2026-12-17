@@ -98,14 +98,15 @@ func (p PageHandler) HandleBlogPostPage(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 	if post == nil {
-		w.WriteHeader(http.StatusNotFound)
-		return pages.ErrorPage("This page does not exist.").Render(r.Context(), w)
+		return NotFound(w, r)
 	}
 
 	siteOnce.Do(loadSiteMeta)
 	image := p.SiteURL + siteImage()
 	if post.Metadata.Image != "" {
 		image = p.SiteURL + post.Metadata.Image
+	} else if post.Metadata.PreviewImage != "" {
+		image = p.SiteURL + post.Metadata.PreviewImage
 	}
 
 	blogURL := p.SiteURL + paths.Blog + "/" + post.Filename
@@ -117,6 +118,7 @@ func (p PageHandler) HandleBlogPostPage(w http.ResponseWriter, r *http.Request) 
 		"dateModified":     post.Date.Format("2006-01-02"),
 		"author":           map[string]string{"@type": "Person", "name": "Harry Fiorillo"},
 		"description":      post.Description,
+		"image":            image,
 		"mainEntityOfPage": map[string]string{"@type": "WebPage", "@id": blogURL},
 	}
 	sdJSON, _ := json.Marshal(sd)

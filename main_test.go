@@ -207,7 +207,7 @@ func TestRouteUpdates(t *testing.T) {
 	response := httptest.NewRecorder()
 	router.ServeHTTP(response, httptest.NewRequest("GET", paths.Routes, nil))
 	body := response.Body.String()
-	for _, wanted := range []string{"126 km", "779 km", "348 km", "https://www.komoot.com/tour/2765576526", "https://www.komoot.com/tour/3262934167", "https://www.komoot.com/tour/3268174732"} {
+	for _, wanted := range []string{"126 km", "779 km", "348 km", "5,330 m", paths.Blog + "/badger-divide-reversed", paths.Blog + "/west-coast-ireland", paths.Blog + "/bilbao-to-san-sebastian", "https://www.komoot.com/tour/2765576526", "https://www.komoot.com/tour/3262934167", "https://www.komoot.com/tour/3268174732"} {
 		if !strings.Contains(body, wanted) {
 			t.Errorf("missing %q", wanted)
 		}
@@ -258,6 +258,9 @@ func TestPicturesGallery(t *testing.T) {
 			seen[photo.Original] = true
 			if photo.Width <= 0 || photo.Height <= 0 {
 				t.Fatal("missing layout dimensions")
+			}
+			if strings.TrimSpace(photo.Alt) == "" {
+				t.Errorf("missing gallery description for %s", photo.Original)
 			}
 			if !strings.Contains(body, photo.Preview) || !strings.Contains(body, photo.PostURL) {
 				t.Fatal("photo or source link missing")

@@ -1,47 +1,68 @@
 package layout
 
 import (
+	"net/url"
+	"strings"
+
 	"github.com/hfiorillo/site/paths"
 	"github.com/hfiorillo/site/view/components/icons"
 	navigation "github.com/hfiorillo/site/view/components/themeController"
 )
 
-templ SideNav() {
+templ SideNav(canonical string) {
 	<div class="navigation-inner">
 		<div class="site-identity">
 			<a href={ paths.Root }>blog.fiorillo.xyz</a>
 			<p>Manchester, UK</p>
 		</div>
 		<div class="navigation-links">
-			<a href={ paths.Root } class="sidenav-link text-lg text-base-content/50 hover:text-base-content transition-colors no-underline">Blog</a>
-			<a href={ paths.Pictures } class="sidenav-link text-lg text-base-content/50 hover:text-base-content transition-colors no-underline">Pictures</a>
-			<a href={ paths.Work } class="sidenav-link text-lg text-base-content/50 hover:text-base-content transition-colors no-underline">Work</a>
-			<a href={ paths.Routes } class="sidenav-link text-lg text-base-content/50 hover:text-base-content transition-colors no-underline">Routes</a>
-			<a href={ paths.AboutMe } class="sidenav-link text-lg text-base-content/50 hover:text-base-content transition-colors no-underline">About</a>
+			{{ page, _ := url.Parse(canonical) }}
+			@NavLink("Blog", paths.Root, page != nil && (page.Path == paths.Blog || strings.HasPrefix(page.Path, paths.Blog+"/")))
+			@NavLink("Pictures", paths.Pictures, page != nil && page.Path == paths.Pictures)
+			@NavLink("Work", paths.Work, page != nil && page.Path == paths.Work)
+			@NavLink("Routes", paths.Routes, page != nil && page.Path == paths.Routes)
+			@NavLink("About", paths.AboutMe, page != nil && page.Path == paths.AboutMe)
 		</div>
-
-		<div class="navigation-socials">
-			<a href="https://www.github.com/hfiorillo" target="_blank" rel="noopener noreferrer" class="sidenav-link flex items-center gap-2 text-base text-base-content/50 hover:text-base-content transition-colors no-underline">
-				<span class="w-4 h-4 text-[#333]">@icons.GitHub()</span>
-				GitHub
-			</a>
-			<a href="https://www.linkedin.com/in/harrison-w-hughes" target="_blank" rel="noopener noreferrer" class="sidenav-link flex items-center gap-2 text-base text-base-content/50 hover:text-base-content transition-colors no-underline">
-				<span class="w-4 h-4 text-[#0A66C2]">@icons.LinkedIn()</span>
-				LinkedIn
-			</a>
-			<a href="https://www.strava.com/athletes/19890295" target="_blank" rel="noopener noreferrer" class="sidenav-link flex items-center gap-2 text-base text-base-content/50 hover:text-base-content transition-colors no-underline">
-				<span class="w-4 h-4 text-[#FC4C02]">@icons.Strava()</span>
-				Strava
-			</a>
-		</div>
-
+		@Socials()
 		<div class="navigation-theme">
 			@navigation.ThemeController()
 			<a href={ paths.Feed } class="sidenav-link-tight">RSS feed ↗</a>
 		</div>
-
 		<div class="navigation-colophon">
-			<p>Learn more about this <a href={ paths.AboutThisSitePost } class="sidenav-link-tight text-base-content/50 hover:text-base-content no-underline">site 🌟</a>.</p>
+			<p>Learn more about this <a href={ paths.AboutThisSitePost } class="journal-link">site&nbsp;🌟</a>.</p>
 		</div>
+	</div>
+}
+
+templ NavLink(label, href string, active bool) {
+	<a
+		class="sidenav-link"
+		href={ href }
+		if active {
+			aria-current="location"
+		}
+	>{ label }</a>
+}
+
+templ Socials() {
+	<div class="navigation-socials">
+		<a href="https://www.github.com/hfiorillo" target="_blank" rel="noopener noreferrer" class="sidenav-link flex items-center gap-2">
+			<span aria-hidden="true">
+				@icons.GitHub()
+			</span>
+			GitHub
+		</a>
+		<a href="https://www.linkedin.com/in/harrison-w-hughes" target="_blank" rel="noopener noreferrer" class="sidenav-link flex items-center gap-2">
+			<span aria-hidden="true" class="text-[#0A66C2]">
+				@icons.LinkedIn()
+			</span>
+			LinkedIn
+		</a>
+		<a href="https://www.strava.com/athletes/19890295" target="_blank" rel="noopener noreferrer" class="sidenav-link flex items-center gap-2">
+			<span aria-hidden="true" class="text-[#FC4C02]">
+				@icons.Strava()
+			</span>
+			Strava
+		</a>
 	</div>
 }

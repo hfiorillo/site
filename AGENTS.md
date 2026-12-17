@@ -49,7 +49,7 @@ Personal blog at `https://blog.fiorillo.xyz`, served by Go on Google Cloud Run. 
 | `view/` | Layout, page and component templates |
 | `view/css/app.css` | CSS source; compiles to `public/styles.css` |
 | `public/` | Static assets embedded into the binary |
-| `cmd/gallery/` | Gallery preview and manifest generation |
+| `cmd/gallery/`, `internal/gallery/` | Preview generation and shared read-only gallery metadata |
 | `scripts/` | Post scaffolding and HEIC conversion |
 | `Taskfile.yml`, `.air.toml` | Local tasks and hot reload |
 | `Dockerfile`, `.github/workflows/google.yml` | Production build and deployment |
@@ -65,7 +65,7 @@ Prefer Markdown/YAML edits for content changes. Change Go or templates when beha
 - Keep listing and individual-post loading consistent. They share cached parsed posts: treat those values as immutable and preserve cache invalidation and locking behaviour.
 - In Go and templ code, use `paths` constants for website routes, static URLs and content paths. Add a constant when necessary. Content Markdown/YAML can contain ordinary URLs and image references.
 - Build page metadata through `PageMeta`, preserving canonical URLs, descriptions, social images and structured data.
-- Route links go to Komoot. Preserve old route-detail redirects; do not reintroduce custom GPX downloads, coordinate endpoints or links to removed GPX files.
+- Routes link to Komoot and optional published trip reports (`post_slug`). Preserve old route-detail redirects; do not reintroduce custom GPX downloads, coordinate endpoints or links to removed GPX files.
 - Keep LighterPack links and distance/elevation data in the existing content model.
 
 ## Images and gallery
@@ -76,7 +76,7 @@ Prefer Markdown/YAML edits for content changes. Change Go or templates when beha
 - `task gallery` requires `cwebp` (macOS: `brew install webp`). It scans JPG/JPEG/PNG files in published posts' image folders, including photos not embedded in the Markdown.
 - Gallery generation normalises EXIF orientation without altering source images, creates previews up to 720 pixels wide at quality 72, and writes `content/pictures/gallery.json` plus hashed files in `public/gallery/`.
 - Reuse unchanged previews and prune only obsolete generated previews. Never remove source photos as gallery cleanup.
-- Commit generated previews and the manifest with relevant content changes. Rebuild the gallery when changing its images or source metadata.
+- Commit generated previews and the manifest with relevant content changes. Rebuild the gallery when changing its images, titles, inline alt text or gallery-only descriptions in `content/pictures/descriptions.yml`.
 - Keep the gallery minimalist with year groupings. Currently years derive from post dates, not EXIF capture dates. Photo titles/captions belong in the selected-image view, not over every thumbnail.
 - Preserve lazy loading, image proportions and orientation. Load the original when a photo is selected.
 

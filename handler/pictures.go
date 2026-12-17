@@ -2,14 +2,13 @@ package handler
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"path"
 	"strings"
 	"sync"
 
+	"github.com/hfiorillo/site/internal/gallery"
 	"github.com/hfiorillo/site/internal/markdown"
 	"github.com/hfiorillo/site/models"
 	"github.com/hfiorillo/site/paths"
@@ -42,13 +41,9 @@ func PublishedPhoto(url string) bool {
 }
 
 func loadGallery() {
-	data, err := os.ReadFile(paths.GalleryManifest)
+	years, err := gallery.Load()
 	if err != nil {
 		galleryErr = fmt.Errorf("reading gallery: %w", err)
-		return
-	}
-	if err := json.Unmarshal(data, &galleryYears); err != nil {
-		galleryErr = fmt.Errorf("parsing gallery: %w", err)
 		return
 	}
 	// Do not expose an unpublished post through an older generated manifest.
@@ -63,7 +58,7 @@ func loadGallery() {
 	}
 	previews = make(map[string]bool)
 	visible := []models.GalleryYear{}
-	for _, group := range galleryYears {
+	for _, group := range years {
 		photos := []models.GalleryPhoto{}
 		for _, photo := range group.Photos {
 			dir := path.Dir(photo.Original)

@@ -3,12 +3,13 @@
     "year": 2026,
     "photos": [
       {
-        "preview": "/public/gallery/959aedd3f79aa420e68817f952acbd14-720.webp",
+        "preview": "/public/gallery/502efeb0d5b283157bb52f8c6ddba7b1-720.webp",
         "original": "/public/images/posts/west-coast-ireland/funny-house.jpg",
         "width": 1200,
         "height": 1104,
         "title": "The West Coast of Ireland (Wild Atlantic Way)",
-        "post_url": "/blog/west-coast-ireland"
+        "post_url": "/blog/west-coast-ireland",
+        "alt": "Yellow thatched house with red chairs and parasols outside"
       },
       {
         "preview": "/public/gallery/bd010a7ec5211ab22d01adfe4bf30937-720.webp",
@@ -16,7 +17,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "A cyclist riding into a patch of sunlight on a forest trail"
       },
       {
         "preview": "/public/gallery/eb1959e6b139feb58956cc0a82fb250d-720.webp",
@@ -24,7 +26,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "A rider following the track across open grassland"
       },
       {
         "preview": "/public/gallery/d98f339a1770a97ddecddeaeb857ed66-720.webp",
@@ -32,7 +35,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "View of the night camp"
       },
       {
         "preview": "/public/gallery/341c469bdc367a1386fbbf9afbe7f68e-720.webp",
@@ -40,7 +44,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Snake on the path"
       },
       {
         "preview": "/public/gallery/6a5b12828b9be2c2d64b8c90ce0ee3a3-720.webp",
@@ -48,7 +53,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "People swimming in the loch"
       },
       {
         "preview": "/public/gallery/b60b8b293d4ea8e0921477de27930c3a-720.webp",
@@ -56,7 +62,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Buttery tattie scones"
       },
       {
         "preview": "/public/gallery/dc028495188a44e8032f9fbe59eb1e1f-720.webp",
@@ -64,7 +71,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Train from Manchester Airport to Glasgow"
       },
       {
         "preview": "/public/gallery/1548e9e31288c72af297d13f5d42e665-720.webp",
@@ -72,7 +80,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Cyclist looking across the concrete dam towards the hills"
       },
       {
         "preview": "/public/gallery/931d86f4890be4fd82bf34a41a14eb45-720.webp",
@@ -80,7 +89,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Gravel road curving past a stand of conifers"
       },
       {
         "preview": "/public/gallery/7b82415c5ae9fd6586ae2c431539e413-720.webp",
@@ -88,7 +98,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Looking out over the guesthouse lawn towards the misty hills"
       },
       {
         "preview": "/public/gallery/62c71598e598d453221833353db55379-720.webp",
@@ -96,7 +107,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "The group outside Bridge of Gaur Guesthouse"
       },
       {
         "preview": "/public/gallery/bc9dca98caaae70ccaa02756ba5b44d2-720.webp",
@@ -104,7 +116,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Breakfast spread at the guesthouse"
       },
       {
         "preview": "/public/gallery/d91507a88f9907d263780938db30be6c-720.webp",
@@ -112,7 +125,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Wrapped up in a bright green sleeping bag inside the tent"
       },
       {
         "preview": "/public/gallery/e286b30cbe386b3612bd4285deee43d1-720.webp",
@@ -120,7 +134,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "People in front of view of the valley"
       },
       {
         "preview": "/public/gallery/b8c836a0b23cc1205f7e98381e0a8f34-720.webp",
@@ -128,7 +143,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Descent through the valley"
       },
       {
         "preview": "/public/gallery/5af5c7a21e1056fa421927436b57b099-720.webp",
@@ -136,7 +152,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "View of the valley and loch"
       },
       {
         "preview": "/public/gallery/e571adf099be0b6a1385f95b62c30444-720.webp",
@@ -144,7 +161,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Loaded bike on a wooden deck beneath a grassy hill"
       },
       {
         "preview": "/public/gallery/9b272a8fdf437ac58c450697ad884ea3-720.webp",
@@ -152,7 +170,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "A long drive through the trees leading to a castle"
       },
       {
         "preview": "/public/gallery/19f8feabefb5cc9e8cfbd7f7584a9c7a-720.webp",
@@ -160,7 +179,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Inside Corrour station"
       },
       {
         "preview": "/public/gallery/b47bb8dca9c28a29ad4394f107e2dd13-720.webp",
@@ -168,7 +188,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Drying our clothes in Luib Chonnal Bothy by the fire"
       },
       {
         "preview": "/public/gallery/066ad1661b343ce06959a22aee764779-720.webp",
@@ -176,7 +197,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Riders heading down a wide gravel road between the hills"
       },
       {
         "preview": "/public/gallery/c5f14297d6f0b7c5353bf8a790fe8816-720.webp",
@@ -184,7 +206,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Stopping with a bike under dark clouds on the gravel track"
       },
       {
         "preview": "/public/gallery/a5ed4f98c9725a3a62b80e182bb2603d-720.webp",
@@ -192,7 +215,8 @@
         "width": 1536,
         "height": 2048,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Sleeping mats laid out in the wooden loft of the bothy"
       },
       {
         "preview": "/public/gallery/04cec52265a22a5d6509ddb6597438f8-720.webp",
@@ -200,7 +224,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Scenic views along the ride to Corrour"
       },
       {
         "preview": "/public/gallery/36846ff260bc30e04cbeb5c7bf4e1dd4-720.webp",
@@ -208,7 +233,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "A rider heading down the road past a friend on the verge"
       },
       {
         "preview": "/public/gallery/1805ed1b2459855a5447045113df4b04-720.webp",
@@ -216,7 +242,8 @@
         "width": 2048,
         "height": 1536,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "View of bothy"
       },
       {
         "preview": "/public/gallery/a9bc1d70440caf2313e9ff7f70c1e204-720.webp",
@@ -224,7 +251,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "View of clothes drying"
       },
       {
         "preview": "/public/gallery/6d0a5004b362f645d115498390659703-720.webp",
@@ -232,7 +260,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Canal locks and the towpath at Fort Augustus"
       },
       {
         "preview": "/public/gallery/1361c02948e840cf38d5f7d02dfac249-720.webp",
@@ -240,7 +269,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Morning in the bothy"
       },
       {
         "preview": "/public/gallery/f367996ee87e9f7f97cdef9169fdbe2a-720.webp",
@@ -248,7 +278,8 @@
         "width": 800,
         "height": 600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Picture of the pass from online"
       },
       {
         "preview": "/public/gallery/fdf9f3794d3a2a900fc26a789036e23b-720.webp",
@@ -256,7 +287,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "A pink building across a green field under grey skies"
       },
       {
         "preview": "/public/gallery/8e4d0160ab782111ef531aad59924f85-720.webp",
@@ -264,7 +296,8 @@
         "width": 1536,
         "height": 2048,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Pints in Fort Augustus"
       },
       {
         "preview": "/public/gallery/b79aaf310ee144d0b4ea942b3827658e-720.webp",
@@ -272,7 +305,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Pizza in Fort Augustus"
       },
       {
         "preview": "/public/gallery/5318464de07886f475744e8a2e248897-720.webp",
@@ -280,7 +314,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "A field gate overlooking the hills"
       },
       {
         "preview": "/public/gallery/610b2626fbd953a7b8fd09fd521e1f44-720.webp",
@@ -288,7 +323,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Snow at the top of Corrieyairack Pass"
       },
       {
         "preview": "/public/gallery/acc1c95ac152c2c781556555c6f5cbb0-720.webp",
@@ -296,7 +332,8 @@
         "width": 1536,
         "height": 2048,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "A rider resting beside the stony track in the mist"
       },
       {
         "preview": "/public/gallery/2f291342ba08ba22a9598f1ab540bbff-720.webp",
@@ -304,7 +341,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "A small stone building emerging from the fog at the pass"
       },
       {
         "preview": "/public/gallery/9e7245b3ab67271b5c314b3bc1097a5c-720.webp",
@@ -312,7 +350,8 @@
         "width": 1536,
         "height": 2048,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "A tired rider leaning over the handlebars on a forest track"
       },
       {
         "preview": "/public/gallery/ecfbaa1fab9ac5551377778d4f49c746-720.webp",
@@ -320,7 +359,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "A circular sculpture made of branches overlooking Loch Ness"
       },
       {
         "preview": "/public/gallery/2ec09c469798fac1f44e87e09fa9c48c-720.webp",
@@ -328,7 +368,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Descent loch ness through forest tracks"
       },
       {
         "preview": "/public/gallery/8fb55f1712a636c2a0a6b7f52592d628-720.webp",
@@ -336,7 +377,8 @@
         "width": 1980,
         "height": 1485,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Badger Divide finish at Inverness Castle"
       },
       {
         "preview": "/public/gallery/b9f554cab985d6d83ac30ad33d66878a-720.webp",
@@ -344,7 +386,8 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "Three of us taking a break above Loch Ness"
       },
       {
         "preview": "/public/gallery/58057eb9b418e7e1bd06579ecd8f67a5-720.webp",
@@ -352,15 +395,17 @@
         "width": 1200,
         "height": 1600,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "The group lined up in front of a huge stack of logs"
       },
       {
-        "preview": "/public/gallery/5f81217e3c4e045c9a3961f56cdbe749-720.webp",
+        "preview": "/public/gallery/d33ebe24d4eb6c12879fc48f9dd74d62-720.webp",
         "original": "/public/images/posts/badger-divide-reversed/picture_of_bike.jpg",
         "width": 1600,
         "height": 1503,
         "title": "The Badger Divide (Reversed - Glasgow to Inverness)",
-        "post_url": "/blog/badger-divide-reversed"
+        "post_url": "/blog/badger-divide-reversed",
+        "alt": "My bike leant against a huge log pile somewhere near Fort Augustus"
       },
       {
         "preview": "/public/gallery/fcc92d12f988198d0eb9db1a79782b3b-720.webp",
@@ -368,7 +413,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Funny looking goat on the way to Guernica"
       },
       {
         "preview": "/public/gallery/c8ba45cd08c52d31c041eb722f364146-720.webp",
@@ -376,7 +422,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Forest on the way to Guernica"
       },
       {
         "preview": "/public/gallery/3b4a2e14e9e6d242ffb212c2c81375c5-720.webp",
@@ -384,7 +431,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Two runners passing a line of pollarded trees"
       },
       {
         "preview": "/public/gallery/b17364f32a1d76b0780b0c1f68ded211-720.webp",
@@ -392,7 +440,8 @@
         "width": 2014,
         "height": 3580,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Two people picking their way down a steep woodland trail"
       },
       {
         "preview": "/public/gallery/5894359bd39f250f76a4e67d32412fc2-720.webp",
@@ -400,7 +449,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Gorgeous Txuleta"
       },
       {
         "preview": "/public/gallery/3a91a6e62aca71887c3662f130099806-720.webp",
@@ -408,7 +458,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "A few small spots on a white sheet"
       },
       {
         "preview": "/public/gallery/225ed1c89a4d7b88cb315ea1da5e646e-720.webp",
@@ -416,7 +467,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Running up a wet country lane"
       },
       {
         "preview": "/public/gallery/efd16f529d63146cca80bfd88731205a-720.webp",
@@ -424,7 +476,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "A quiet road lined with bare trees"
       },
       {
         "preview": "/public/gallery/fa68a6625183d8c5e81498627ae68a70-720.webp",
@@ -432,7 +485,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "A runner with bright yellow bags on a cobbled street"
       },
       {
         "preview": "/public/gallery/526c243b4fbe30a5d7b0a64cf64c0aca-720.webp",
@@ -440,7 +494,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Horses grazing on a slope above the surf"
       },
       {
         "preview": "/public/gallery/ec805d8a313cd62054a497e08a55a803-720.webp",
@@ -448,7 +503,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Looking down across a grassy slope towards the town and sea"
       },
       {
         "preview": "/public/gallery/16879728ccdd127e8417222f5e2ccf47-720.webp",
@@ -456,7 +512,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Goats in a patch of sun amongst the trees"
       },
       {
         "preview": "/public/gallery/3a0a8710d0590b4a3d72c723c91feb4f-720.webp",
@@ -464,7 +521,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Rows of vines below a white house on a hillside"
       },
       {
         "preview": "/public/gallery/8e464d540f4a9d0a5f81a228317bc25a-720.webp",
@@ -472,7 +530,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "San Sebastián’s bay and beach seen over the rooftops"
       },
       {
         "preview": "/public/gallery/8154da945b5b0a7a8a2d18da62cf5379-720.webp",
@@ -480,7 +539,8 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Friends sitting together on the beach in San Sebastián"
       },
       {
         "preview": "/public/gallery/fdfa7293837af0dbbecaf8b593e43fa7-720.webp",
@@ -488,15 +548,17 @@
         "width": 1200,
         "height": 1600,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Sharing a slice of cake with wooden forks"
       },
       {
-        "preview": "/public/gallery/6031db90b605c142709baa656cf7e987-720.webp",
+        "preview": "/public/gallery/cc20e116d0a602c4e5883a1cc84e62af-720.webp",
         "original": "/public/images/posts/bilbao-to-san-sebastian/main-photo.jpg",
         "width": 1367,
         "height": 949,
         "title": "Bilbao to San Sebastian (Camino Del Norte)",
-        "post_url": "/blog/bilbao-to-san-sebastian"
+        "post_url": "/blog/bilbao-to-san-sebastian",
+        "alt": "Standing by a road sign for Donostia, San Sebastián and Bilbao"
       }
     ]
   }

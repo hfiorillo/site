@@ -27,7 +27,7 @@ We rode the Badger Divide from Glasgow to Inverness through some of the most rem
 It traces right through the middle of the Highlands past various glens and lochs, through small towns and villages.
 The route totals 348 km off-road with 5,330 m of climbing.
 
-<iframe src="https://www.komoot.com/tour/2765576526/embed?share_token=aeEF5Pl2JatZTdo7S5zQg1a9UiltknUT1i2OaxChKqmmW1rW9B&amp;layout=classic&amp;profile=1" width="100%" height="700" frameborder="0" scrolling="no"></iframe>
+<iframe src="https://www.komoot.com/tour/2765576526/embed?share_token=aeEF5Pl2JatZTdo7S5zQg1a9UiltknUT1i2OaxChKqmmW1rW9B&amp;layout=classic&amp;profile=1" title="Badger Divide route from Glasgow to Inverness on Komoot" width="100%" height="700" frameborder="0" scrolling="no" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
 
 ## The plan
 
@@ -107,8 +107,8 @@ The moment we arrived in Callander, we stuffed our faces with two fish and a lar
 We sat in the centre of Callander and reflected on the day.
 
 <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0;">
-  <img src="/public/images/posts/badger-divide-reversed/day-1-landscape.jpg" alt="Landscape view" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
-  <img src="/public/images/posts/badger-divide-reversed/day-1-forest.jpg" alt="Forest path" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
+  <img src="/public/images/posts/badger-divide-reversed/day-1-landscape.jpg" alt="A rider following the track across open grassland" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
+  <img src="/public/images/posts/badger-divide-reversed/day-1-forest.jpg" alt="A cyclist riding into a patch of sunlight on a forest trail" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
   <img src="/public/images/posts/badger-divide-reversed/day-1-snake.jpg" alt="Snake on the path" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
 </div>
 
@@ -175,7 +175,7 @@ The idea was to get a shortish day in before we headed up [Corrieyairack Pass](h
 
 <div class="flex flex-wrap gap-2 my-4 justify-center">
   <img src="/public/images/posts/badger-divide-reversed/day-2-morning-breakfast.jpg" alt="Breakfast spread at the guesthouse" class="w-full" style="max-width:350px" loading="lazy" decoding="async">
-  <img src="/public/images/posts/badger-divide-reversed/day-2-guesthouse.jpg" alt="Bridge of Gaur Guesthouse" class="w-full" style="max-width:350px" loading="lazy" decoding="async">
+  <img src="/public/images/posts/badger-divide-reversed/day-2-guesthouse.jpg" alt="The group outside Bridge of Gaur Guesthouse" class="w-full" style="max-width:350px" loading="lazy" decoding="async">
 </div>
 
 We set off late in the morning (again) and aimed to get to [Corrour Station House](https://www.corrour.co.uk/station-house/restaurant/) in time for lunch. We'd booked a table for 1:30 pm.
@@ -314,9 +314,9 @@ It followed the full length of the west side of Loch Ness through forest trails 
 giving us almost panoramic views of the loch and surrounding areas at points.
 
 <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0;">
-  <img src="/public/images/posts/badger-divide-reversed/day-5-circle-wood.jpg" alt="Circle wood loch ness" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
+  <img src="/public/images/posts/badger-divide-reversed/day-5-circle-wood.jpg" alt="A circular sculpture made of branches overlooking Loch Ness" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
   <img src="/public/images/posts/badger-divide-reversed/day-5-descent.jpg" alt="Descent loch ness through forest tracks" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
-  <img src="/public/images/posts/badger-divide-reversed/day-5-loch-ness-view.jpg" alt="View of loch ness up top" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
+  <img src="/public/images/posts/badger-divide-reversed/day-5-loch-ness-view.jpg" alt="Three of us taking a break above Loch Ness" style="width:30%; max-width:280px; height:auto" loading="lazy" decoding="async">
 </div>
 
 We eventually came to a stop in [Drumnadrochit](https://maps.app.goo.gl/QbWW2wdFY6jikgBGA) where we got some food and many full-fat Cokes at Loch Ness Beer and Craft.

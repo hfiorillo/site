@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -9,6 +10,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/hfiorillo/site/internal/markdown"
 	"github.com/hfiorillo/site/models"
 	"github.com/hfiorillo/site/paths"
 	"github.com/hfiorillo/site/view/pages"
@@ -19,6 +21,7 @@ type routeEntry struct {
 	RouteURL      string  `yaml:"route_url"`
 	Name          string  `yaml:"name"`
 	Slug          string  `yaml:"slug"`
+	PostSlug      string  `yaml:"post_slug"`
 	Location      string  `yaml:"location"`
 	Date          string  `yaml:"date"`
 	Packlist      string  `yaml:"packlist"`
@@ -44,7 +47,19 @@ func loadRoutes() {
 		routesErr = err
 		return
 	}
+	posts, err := markdown.LoadMarkdownPosts(context.Background())
+	if err != nil {
+		routesErr = err
+		return
+	}
+	published := make(map[string]bool, len(posts))
+	for _, post := range posts {
+		published[post.Filename] = true
+	}
 	for _, r := range routesList {
+		if !published[r.PostSlug] {
+			r.PostSlug = ""
+		}
 		target, err := url.Parse(r.RouteURL)
 		if err != nil || target.Scheme != "https" || (target.Host != "www.komoot.com" && target.Host != "komoot.com") {
 			routesErr = fmt.Errorf("invalid Komoot URL for %s", r.Name)
@@ -58,7 +73,7 @@ func loadRoutes() {
 				return
 			}
 		}
-		routesCache[r.Slug] = &models.Route{RouteURL: r.RouteURL, Slug: r.Slug, Name: r.Name, Location: r.Location, Date: date, Packlist: r.Packlist, DistanceKm: r.DistanceKm, ElevationGain: r.ElevationGain}
+		routesCache[r.Slug] = &models.Route{RouteURL: r.RouteURL, Slug: r.Slug, PostSlug: r.PostSlug, Name: r.Name, Location: r.Location, Date: date, Packlist: r.Packlist, DistanceKm: r.DistanceKm, ElevationGain: r.ElevationGain}
 	}
 }
 
@@ -84,8 +99,7 @@ func (p PageHandler) HandleRoute(w http.ResponseWriter, r *http.Request) error {
 	}
 	route := routesCache[chi.URLParam(r, "slug")]
 	if route == nil {
-		http.NotFound(w, r)
-		return nil
+		return NotFound(w, r)
 	}
 	http.Redirect(w, r, route.RouteURL, http.StatusTemporaryRedirect)
 	return nil
