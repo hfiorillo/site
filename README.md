@@ -83,15 +83,9 @@ Pull requests to `main` run the photo metadata check, Go race tests, vet and gov
 On pushes to `main`, those checks must pass before the image is built, scanned
 and deployed to Cloud Run.
 
-Deployment uses [Workload Identity Federation](https://github.com/google-github-actions/auth#setting-up-workload-identity-federation).
-Before merging to `main`, restrict provider trust to this repository's main-branch
-deploy workflow and `google` environment. Grant its federated identity Workload
-Identity User on the deployment service account. That account needs permission to
-push to the target registry, deploy the service and act as the runtime account.
-Set `GCP_WORKLOAD_IDENTITY_PROVIDER` (full provider resource name) and
-`GCP_SERVICE_ACCOUNT` (email) as GitHub `google` environment variables.
-Without this setup, authentication fails before publishing. Verify a successful
-deployment before revoking the old service-account key and removing its secret.
+The `deploy` job runs in the `google` environment and uses `GCP_CREDENTIALS` for
+Google Cloud and Artifact Registry authentication after the image passes its
+scan. This GitHub secret contains the deployment service account’s JSON key.
 
 The site serves its own script and Geist variable fonts (Latin and Latin Extended,
 Google Fonts v5, licence in `public/geist-OFL.txt`). CSP permits local scripts,

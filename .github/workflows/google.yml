@@ -35,7 +35,6 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: 'read'
-      id-token: 'write'
     runs-on: ubuntu-latest
     environment: google
     steps:
@@ -63,19 +62,16 @@ jobs:
           exit-code: '1'
 
       - name: Google Auth
-        id: auth
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
         with:
-          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
-          token_format: access_token
+          credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
 
       - name: Docker Auth
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: '${{ vars.GAR_LOCATION }}-docker.pkg.dev'
-          username: oauth2accesstoken
-          password: ${{ steps.auth.outputs.access_token }}
+          username: _json_key
+          password: ${{ secrets.GCP_CREDENTIALS }}
 
       - name: Publish Scanned Container
         env:

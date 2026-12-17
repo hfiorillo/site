@@ -30,7 +30,7 @@ Personal blog at `https://blog.fiorillo.xyz`, served by Go on Google Cloud Run. 
 - Goldmark with YAML front matter and intentionally enabled raw HTML for trusted author-written content and embeds.
 - Tailwind CSS v4, daisyUI v5 and the typography plugin.
 - `public/site.js` handles the theme, progress and native photo dialog. Scripts and Geist are self-hosted; CSP blocks inline JavaScript.
-- GitHub Actions checks photo metadata, Go race tests, vet and govulncheck on PRs and pushes to `main`. Only verified pushes to `main` build, scan, authenticate via Workload Identity Federation and deploy the Cloud Run image.
+- GitHub Actions checks photo metadata, Go race tests, vet and govulncheck on PRs and pushes to `main`. Only verified pushes to `main` build, scan, publish and deploy the Cloud Run image.
 - Project builds select Go 1.27.5 via `go.mod`; Docker uses the same compiler and a digest-pinned Debian 13 distroless runtime. Keep these patched together.
 
 ## Where changes belong
