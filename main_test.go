@@ -101,7 +101,7 @@ func TestPublishedArticleImagesExist(t *testing.T) {
 func TestStylesheetURL(t *testing.T) {
 	assetPath := strings.TrimPrefix(paths.Styles, "/")
 	original := fstest.MapFS{assetPath: &fstest.MapFile{Data: []byte("body{color:black}")}}
-	baseline, err := stylesheetURL(original)
+	baseline, err := assetURL(original, paths.Styles)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,7 +115,7 @@ func TestStylesheetURL(t *testing.T) {
 		{name: "missing CSS fails startup", assets: fstest.MapFS{}, missing: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := stylesheetURL(tc.assets)
+			got, err := assetURL(tc.assets, paths.Styles)
 			if tc.missing {
 				if !errors.Is(err, fs.ErrNotExist) {
 					t.Fatalf("expected missing file error, got %v", err)
@@ -140,7 +140,7 @@ func TestStylesheetURL(t *testing.T) {
 }
 
 func TestVersionedStylesheetRenderedAndServed(t *testing.T) {
-	versioned, err := stylesheetURL(publicFS)
+	versioned, err := assetURL(publicFS, paths.Styles)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -336,19 +336,48 @@ func TestPublicRejectsDirectoriesAndPrivatePaths(t *testing.T) {
 	}
 }
 
+func TestPhotoPublicationBoundary(t *testing.T) {
+	for _, url := range []string{
+		paths.PostImages + "building-blog-pt1/draft.jpg",
+		paths.PostImages + "west-coast-ireland/master.heic",
+		paths.GalleryAssets + "stale.webp",
+	} {
+		if handler.PublishedPhoto(url) {
+			t.Errorf("unexpected public photo: %s", url)
+		}
+	}
+	// Prevent packaging private post photos or orphaned previews in a release.
+	for _, dir := range []string{paths.PostImages, paths.GalleryAssets} {
+		err := fs.WalkDir(publicFS, strings.Trim(dir, "/"), func(name string, entry fs.DirEntry, err error) error {
+			if err == nil && !entry.IsDir() && !handler.PublishedPhoto("/"+name) {
+				t.Errorf("remove unpublished media from public before deployment: %s", name)
+			}
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 func TestSecurityHeadersOnAssetsAndErrors(t *testing.T) {
 	for _, path := range []string{paths.Styles, paths.PublicAssets} {
 		t.Run(path, func(t *testing.T) {
 			response := httptest.NewRecorder()
 			securityHeaders(public()).ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
 			for name, value := range map[string]string{
-				"X-Content-Type-Options":  "nosniff",
-				"X-Frame-Options":         "DENY",
-				"Referrer-Policy":         "strict-origin-when-cross-origin",
-				"Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
+				"X-Content-Type-Options": "nosniff",
+				"X-Frame-Options":        "DENY",
+				"Referrer-Policy":        "strict-origin-when-cross-origin",
 			} {
 				if response.Header().Get(name) != value {
 					t.Errorf("missing security header %s", name)
+				}
+			}
+			policy := response.Header().Get("Content-Security-Policy") + ";"
+			for _, rule := range []string{"script-src 'self';", "base-uri 'self';", "object-src 'none';", "frame-ancestors 'none';", "frame-src https://www.komoot.com;"} {
+				if !strings.Contains(policy, rule) {
+					t.Errorf("missing CSP restriction: %s", rule)
 				}
 			}
 		})

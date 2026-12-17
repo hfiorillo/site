@@ -1,19 +1,16 @@
 package navigation
 
 templ ThemeController() {
-	<div
-		x-data="themeController()"
-	>
+	<div>
 		<label class="swap swap-rotate">
 			<input
 				type="checkbox"
 				aria-label="Use dark theme"
 				class="theme-controller"
-				x-model="isDark"
-				@change="toggleTheme()"
 			/>
 			<svg
 				class="swap-off h-10 w-10 fill-current"
+				aria-hidden="true"
 				xmlns="http://www.w3.org/2000/svg"
 				viewBox="0 0 24 24"
 			>
@@ -21,6 +18,7 @@ templ ThemeController() {
 			</svg>
 			<svg
 				class="swap-on h-10 w-10 fill-current"
+				aria-hidden="true"
 				xmlns="http://www.w3.org/2000/svg"
 				viewBox="0 0 24 24"
 			>
@@ -28,40 +26,4 @@ templ ThemeController() {
 			</svg>
 		</label>
 	</div>
-	<script>
-        document.addEventListener('alpine:init', () => {
-            Alpine.data('themeController', () => ({
-                isDark: false,
-                init() {
-                    // Get theme from localStorage or system preference
-                    const savedTheme = localStorage.getItem('theme') || 
-                        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                    
-                    // Set initial state
-                    this.isDark = savedTheme === 'dark';
-                    this.applyTheme(this.isDark);
-
-                    // Listen for system theme changes
-                    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-                        if (!localStorage.getItem('theme')) {
-                            this.isDark = e.matches;
-                            this.applyTheme(this.isDark);
-                        }
-                    });
-                },
-                toggleTheme() {
-                    this.applyTheme(this.isDark);
-                },
-                applyTheme(isDark) {
-                    // Save to localStorage
-                    const theme = isDark ? 'dark' : 'light';
-                    localStorage.setItem('theme', theme);
-
-                    // Apply theme to document
-                    document.documentElement.classList.toggle('dark', isDark);
-                    document.documentElement.setAttribute('data-theme', theme);
-                }
-            }));
-        });
-    </script>
 }

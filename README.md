@@ -52,7 +52,10 @@ description: Short description.
 Content here...
 ```
 
-Images go in `public/images/posts/{slug}/` and are referenced as `/public/images/posts/{slug}/photo.jpg`.
+Keep draft photos outside `public/`. Published images go in `public/images/posts/{slug}/`
+and are referenced as `/public/images/posts/{slug}/photo.jpg`. Direct post photos
+require a published slug; previews must belong to the published gallery. CI rejects
+unpublished post media and obsolete previews. Unpublishing cannot revoke cached copies.
 
 ## Adding a route
 
@@ -76,10 +79,23 @@ existing detail URLs redirect there too.
 docker build -t site .
 ```
 
-Pull requests to `main` run the photo metadata check, Go race tests and vet.
+Pull requests to `main` run the photo metadata check, Go race tests, vet and govulncheck.
 On pushes to `main`, those checks must pass before the image is built, scanned
 and deployed to Cloud Run.
 
+Deployment uses [Workload Identity Federation](https://github.com/google-github-actions/auth#setting-up-workload-identity-federation).
+Before merging to `main`, restrict provider trust to this repository's main-branch
+deploy workflow and `google` environment. Grant its federated identity Workload
+Identity User on the deployment service account. That account needs permission to
+push to the target registry, deploy the service and act as the runtime account.
+Set `GCP_WORKLOAD_IDENTITY_PROVIDER` (full provider resource name) and
+`GCP_SERVICE_ACCOUNT` (email) as GitHub `google` environment variables.
+Without this setup, authentication fails before publishing. Verify a successful
+deployment before revoking the old service-account key and removing its secret.
+
+The site serves its own script and Geist variable fonts (Latin and Latin Extended,
+Google Fonts v5, licence in `public/geist-OFL.txt`). CSP permits local scripts,
+style attributes for author content and map frames from `www.komoot.com`.
 
 ## Photo gallery
 

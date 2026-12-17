@@ -4,20 +4,42 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"os"
+	"path"
+	"strings"
+	"sync"
+
 	"github.com/hfiorillo/site/internal/markdown"
 	"github.com/hfiorillo/site/models"
 	"github.com/hfiorillo/site/paths"
 	"github.com/hfiorillo/site/view/pages"
-	"net/http"
-	"os"
-	"sync"
 )
 
 var (
 	galleryOnce  sync.Once
 	galleryYears []models.GalleryYear
 	galleryErr   error
+	photoFolders map[string]bool
+	previews     map[string]bool
 )
+
+// PublishedPhoto applies the same publication boundary to direct media requests
+// as to the gallery. Air restarts the server when content changes.
+func PublishedPhoto(url string) bool {
+	galleryOnce.Do(loadGallery)
+	if galleryErr != nil {
+		return false
+	}
+	if strings.HasPrefix(url, paths.GalleryAssets) {
+		return previews[url]
+	}
+	switch strings.ToLower(path.Ext(url)) {
+	case ".jpg", ".jpeg", ".png":
+		return photoFolders[path.Dir(url)]
+	}
+	return false
+}
 
 func loadGallery() {
 	data, err := os.ReadFile(paths.GalleryManifest)
@@ -35,15 +57,18 @@ func loadGallery() {
 		galleryErr = err
 		return
 	}
-	published := make(map[string]bool, len(posts))
+	photoFolders = make(map[string]bool, len(posts))
 	for _, post := range posts {
-		published[paths.Blog+"/"+post.Filename] = true
+		photoFolders[paths.PostImages+post.Filename] = true
 	}
+	previews = make(map[string]bool)
 	visible := []models.GalleryYear{}
 	for _, group := range galleryYears {
 		photos := []models.GalleryPhoto{}
 		for _, photo := range group.Photos {
-			if published[photo.PostURL] {
+			dir := path.Dir(photo.Original)
+			if photoFolders[dir] && photo.PostURL == paths.Blog+"/"+path.Base(dir) {
+				previews[photo.Preview] = true
 				photos = append(photos, photo)
 			}
 		}
@@ -53,7 +78,6 @@ func loadGallery() {
 		}
 	}
 	galleryYears = visible
-
 }
 
 func (p PageHandler) HandlePictures(w http.ResponseWriter, r *http.Request) error {

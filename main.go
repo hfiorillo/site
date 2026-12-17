@@ -35,12 +35,14 @@ type config struct {
 func main() {
 	logger := logging.NewJsonLogger()
 
-	stylesURL, err := stylesheetURL(publicFS)
-	if err != nil {
-		logger.Error("loading stylesheet", "error", err)
-		os.Exit(1)
+	for path, target := range map[string]*string{paths.Styles: &paths.StylesURL, paths.Script: &paths.ScriptURL} {
+		url, err := assetURL(publicFS, path)
+		if err != nil {
+			logger.Error("loading asset", "error", err)
+			os.Exit(1)
+		}
+		*target = url
 	}
-	paths.StylesURL = stylesURL
 
 	if err := godotenv.Load(); err != nil {
 		slog.Info("no .env file found.")
@@ -112,7 +114,14 @@ func public() http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, paths.GalleryAssets) {
+		if strings.HasPrefix(r.URL.Path, paths.PostImages) || strings.HasPrefix(r.URL.Path, paths.GalleryAssets) {
+			if !handler.PublishedPhoto(r.URL.Path) {
+				http.NotFound(w, r)
+				return
+			}
+		}
+		versioned := r.URL.RawQuery != "" && (r.URL.RequestURI() == paths.StylesURL || r.URL.RequestURI() == paths.ScriptURL)
+		if versioned || strings.HasPrefix(r.URL.Path, paths.GalleryAssets) {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 		}
 		files.ServeHTTP(w, r)
@@ -124,18 +133,17 @@ func securityHeaders(next http.Handler) http.Handler {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
-		// Restrict embedding and plugins without breaking Alpine or author embeds.
-		w.Header().Set("Content-Security-Policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'none'")
+		// The trusted Markdown uses style attributes for photos and code highlighting.
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; frame-src https://www.komoot.com; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'")
 		next.ServeHTTP(w, r)
 	})
 }
 
-// stylesheetURL fingerprints the bytes served by this binary, not files on disk.
-func stylesheetURL(assets fs.FS) (string, error) {
-	css, err := fs.ReadFile(assets, strings.TrimPrefix(paths.Styles, "/"))
+func assetURL(assets fs.FS, path string) (string, error) {
+	data, err := fs.ReadFile(assets, strings.TrimPrefix(path, "/"))
 	if err != nil {
-		return "", fmt.Errorf("reading embedded stylesheet: %w", err)
+		return "", fmt.Errorf("reading embedded %s: %w", path, err)
 	}
-	hash := sha256.Sum256(css)
-	return fmt.Sprintf("%s?v=%x", paths.Styles, hash[:12]), nil
+	hash := sha256.Sum256(data)
+	return fmt.Sprintf("%s?v=%x", path, hash[:12]), nil
 }
