@@ -1,59 +1,60 @@
 package markdown
 
 import (
-	"bufio"
-	"bytes"
-	"fmt"
+	"encoding/xml"
+	"io"
 	"strings"
 
 	"github.com/hfiorillo/site/models"
 )
 
-func ParseHeaders(content []byte) (models.Headers, error) {
-	scanner := bufio.NewScanner(bytes.NewReader(content))
-
-	var result models.Headers
-
-	var currentTop *models.TopLevelHeader
-	var currentMid *models.MidLevelHeader
-
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-
-		if strings.HasPrefix(line, "# ") {
-			headerText := cleanHeader(strings.TrimPrefix(line, "# "))
-			top := models.TopLevelHeader{Headers: headerText}
-			result.TopLevel = append(result.TopLevel, top)
-			currentTop = &result.TopLevel[len(result.TopLevel)-1]
-			currentMid = nil
-		} else if strings.HasPrefix(line, "## ") {
-			if currentTop == nil {
-				continue
+// Use the rendered IDs, including Goldmark's disambiguation of repeated headings.
+// RawToken also handles void HTML tags without requiring a closing </img>.
+func indexArticle(html string) ([]models.Section, map[string]string, error) {
+	dec := xml.NewDecoder(strings.NewReader(html))
+	dec.Strict = false
+	dec.Entity = xml.HTMLEntity
+	var sections []models.Section
+	alts := make(map[string]string)
+	var heading models.Section
+	for {
+		token, err := dec.RawToken()
+		if err == io.EOF {
+			return sections, alts, nil
+		}
+		if err != nil {
+			return nil, nil, err
+		}
+		switch t := token.(type) {
+		case xml.StartElement:
+			switch t.Name.Local {
+			case "h2", "h3":
+				heading = models.Section{ID: attribute(t, "id"), Subsection: t.Name.Local == "h3"}
+			case "img":
+				if alt := attribute(t, "alt"); alt != "" {
+					alts[attribute(t, "src")] = alt
+				}
 			}
-			headerText := cleanHeader(strings.TrimPrefix(line, "## "))
-			mid := models.MidLevelHeader{Headers: headerText}
-			currentTop.MidLevel = append(currentTop.MidLevel, mid)
-			currentMid = &currentTop.MidLevel[len(currentTop.MidLevel)-1]
-		} else if strings.HasPrefix(line, "### ") {
-			if currentMid == nil {
-				continue
+		case xml.CharData:
+			if heading.ID != "" {
+				heading.Title += string(t)
 			}
-			headerText := cleanHeader(strings.TrimPrefix(line, "### "))
-			bottom := models.BottomLevelHeader{Headers: headerText}
-			currentMid.BottomLevel = append(currentMid.BottomLevel, bottom)
+		case xml.EndElement:
+			if t.Name.Local == "h2" || t.Name.Local == "h3" {
+				if heading.ID != "" && heading.Title != "" {
+					sections = append(sections, heading)
+				}
+				heading = models.Section{}
+			}
 		}
 	}
-
-	if err := scanner.Err(); err != nil {
-		return result, fmt.Errorf("scanning headers: %w", err)
-	}
-
-	return result, nil
 }
 
-func cleanHeader(text string) string {
-	text = strings.ReplaceAll(text, "**", "")
-	text = strings.ReplaceAll(text, "__", "")
-	text = strings.ReplaceAll(text, "`", "")
-	return strings.TrimSpace(text)
+func attribute(tag xml.StartElement, key string) string {
+	for _, attr := range tag.Attr {
+		if attr.Name.Local == key {
+			return attr.Value
+		}
+	}
+	return ""
 }

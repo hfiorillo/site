@@ -12,6 +12,7 @@ templ Base(meta models.PageMeta) {
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<link rel="alternate" type="application/rss+xml" href={ paths.Feed } title="Harry Fiorillo-Hughes | Blog"/>
 			<title>{ meta.Title }</title>
 			<meta name="description" content={ meta.Description }/>
 			<meta property="og:title" content={ meta.Title }/>
@@ -37,13 +38,20 @@ templ Base(meta models.PageMeta) {
 		<body class="bg-base-100 min-h-screen">
 			<a class="skip-link" href="#main-content">Skip to content</a>
 			<div class="site-shell">
-				<div class="brand-rail">@Brand()
-</div>
-				<nav class="site-navigation" aria-label="Site navigation">@SideNav()
-</nav>
+				<div class="brand-rail">
+					@Brand()
+				</div>
+				<nav class="site-navigation" aria-label="Site navigation">
+					@SideNav(meta.Canonical)
+				</nav>
 				<main id="main-content" class="site-main" tabindex="-1">
 					{ children... }
 				</main>
+				<footer class="mobile-footer">
+					@Socials()
+					<a class="journal-link" href={ paths.Feed }>RSS feed ↗</a>
+					<a class="journal-link" href={ paths.AboutThisSitePost }>About this site</a>
+				</footer>
 			</div>
 			<div class="reading-progress" aria-hidden="true"></div>
 			@lightbox.Viewer()

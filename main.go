@@ -103,10 +103,11 @@ func serve(stop context.Context, server *http.Server) error {
 
 func public() http.Handler {
 	files := http.FileServerFS(publicFS)
+	notFound := handler.Make(handler.NotFound)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Serve individual public assets only, never directory inventories.
 		if !strings.HasPrefix(r.URL.Path, paths.PublicAssets) {
-			http.NotFound(w, r)
+			notFound(w, r)
 			return
 		}
 		info, err := fs.Stat(publicFS, strings.TrimPrefix(r.URL.Path, "/"))
@@ -123,6 +124,10 @@ func public() http.Handler {
 		versioned := r.URL.RawQuery != "" && (r.URL.RequestURI() == paths.StylesURL || r.URL.RequestURI() == paths.ScriptURL)
 		if versioned || strings.HasPrefix(r.URL.Path, paths.GalleryAssets) {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		} else if strings.HasSuffix(r.URL.Path, ".woff2") {
+			w.Header().Set("Cache-Control", "public, max-age=2592000")
+		} else if strings.HasPrefix(r.URL.Path, paths.PostImages) || r.URL.Path == paths.Avatar || r.URL.Path == paths.Favicon {
+			w.Header().Set("Cache-Control", "public, max-age=14400")
 		}
 		files.ServeHTTP(w, r)
 	})

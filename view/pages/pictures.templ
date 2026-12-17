@@ -1,28 +1,52 @@
 package pages
 
 import (
- "fmt"
- "github.com/hfiorillo/site/models"
- "github.com/hfiorillo/site/view/layout"
+	"fmt"
+	"path"
+
+	"github.com/hfiorillo/site/models"
+	"github.com/hfiorillo/site/view/layout"
 )
 
 templ Pictures(post *models.BlogPost, years []models.GalleryYear, meta models.PageMeta) {
- @layout.Base(meta) {
-  <h1 class="text-3xl font-bold mb-6">{ post.Title }</h1>
-  <div class="gallery-intro">@templ.Raw(post.Content)</div>
-  for _, group := range years {
-   <section class="gallery-year" aria-label={ fmt.Sprint(group.Year) }>
-    <h2 class="gallery-year-heading">{ fmt.Sprint(group.Year) } <span>{ fmt.Sprintf("%d photos",len(group.Photos)) }</span></h2>
-    <div class="photo-gallery">
-     for _, photo := range group.Photos {
-      <figure class="gallery-photo">
-       <a class="gallery-photo-link" href={ templ.SafeURL(photo.Original) } data-title={ photo.Title } data-post-url={ photo.PostURL } aria-label={ "Open full-size photo from " + photo.Title }>
-        <img src={ photo.Preview } width={ fmt.Sprint(photo.Width) } height={ fmt.Sprint(photo.Height) } alt={ "Photo from " + photo.Title } loading="lazy" decoding="async"/>
-       </a>
-      </figure>
-     }
-    </div>
-   </section>
-  }
- }
+	@layout.Base(meta) {
+		<h1 class="text-3xl font-bold mb-6">{ post.Title }</h1>
+		<div class="gallery-intro">
+			@templ.Raw(post.Content)
+		</div>
+		for _, group := range years {
+			<section class="gallery-year" aria-label={ fmt.Sprint(group.Year) }>
+				<h2 class="gallery-year-heading">{ fmt.Sprint(group.Year) } <span>{ fmt.Sprintf("%d photos",len(group.Photos)) }</span></h2>
+				if len(group.Photos) > 1 && group.Photos[0].PostURL != group.Photos[len(group.Photos)-1].PostURL {
+					<details class="jump-links">
+						<summary>Jump to a trip</summary>
+						<nav aria-label={ fmt.Sprintf("Trips in %d", group.Year) }>
+							for i, photo := range group.Photos {
+								if i == 0 || group.Photos[i-1].PostURL != photo.PostURL {
+									<a class="journal-link" href={ "#trip-" + path.Base(photo.PostURL) }>{ photo.Title }</a>
+								}
+							}
+						</nav>
+					</details>
+				}
+				<div class="photo-gallery">
+					for i, photo := range group.Photos {
+						<figure class="gallery-photo">
+							<a
+								class="gallery-photo-link"
+								href={ photo.Original }
+								data-title={ photo.Title }
+								data-post-url={ photo.PostURL }
+								if i == 0 || group.Photos[i-1].PostURL != photo.PostURL {
+									id={ "trip-" + path.Base(photo.PostURL) }
+								}
+							>
+								<img src={ photo.Preview } width={ fmt.Sprint(photo.Width) } height={ fmt.Sprint(photo.Height) } alt={ photo.Alt } loading="lazy" decoding="async"/>
+							</a>
+						</figure>
+					}
+				</div>
+			</section>
+		}
+	}
 }

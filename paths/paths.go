@@ -33,7 +33,7 @@ const (
 	Script       = "/public/site.js"
 	Font         = "/public/geist-latin-v5.woff2"
 	Favicon      = "/public/favicon.svg"
-	Avatar       = "/public/images/harryfiorilloxyz-removebg-preview.png"
+	Avatar       = "/public/images/avatar.webp"
 
 	// Content file paths (read from disk at runtime).
 	SiteYAML   = "./content/site.yml"
@@ -45,7 +45,8 @@ var StylesURL, ScriptURL = Styles, Script
 
 const (
 	// GalleryManifest contains the precomputed, published-post gallery.
-	GalleryManifest = "./content/pictures/gallery.json"
+	GalleryManifest     = "./content/pictures/gallery.json"
+	GalleryDescriptions = "./content/pictures/descriptions.yml"
 	// GalleryAssets is reserved for content-hashed, immutable WebP previews.
 	GalleryAssets = "/public/gallery/"
 	// PostImages and PostImagesDirectory identify local post photo folders.

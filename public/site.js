@@ -29,35 +29,54 @@ document.addEventListener('DOMContentLoaded', () => {
   addEventListener('resize', updateProgress);
   updateProgress();
 
+  // Preserve authored floats and widths when making inline images keyboard links.
+  for (const img of document.querySelectorAll('.prose img')) {
+    if (img.closest('a, button') || !img.alt) continue;
+    const link = document.createElement('a');
+    link.href = img.src;
+    link.className = 'article-photo-link';
+    link.style.cssText = img.style.cssText;
+    img.removeAttribute('style');
+    img.replaceWith(link);
+    link.append(img);
+  }
+  const photos = [...document.querySelectorAll('.gallery-photo-link, .article-photo-link')];
+  if (!photos.length) return;
+  for (const link of photos) link.setAttribute('aria-haspopup', 'dialog');
   const viewer = document.querySelector('.photo-lightbox');
   const photo = viewer.querySelector('img');
-  const caption = viewer.querySelector('figcaption');
-  const post = caption.querySelector('a');
+  const caption = viewer.querySelector('figcaption span');
+  const post = viewer.querySelector('figcaption a');
   const nav = viewer.querySelector('.photo-lightbox-navigation');
-  const gallery = [...document.querySelectorAll('.gallery-photo-link')];
-  let index;
+  nav.hidden = photos.length < 2;
+  let index = -1;
+  const fragment = link => `#photo=${link.pathname}`;
 
-  function show(item) {
-    index = gallery.indexOf(item);
-    photo.src = item.href || item.src;
-    photo.alt = item.dataset.title || item.alt;
+  function show(i) {
+    index = i;
+    const item = photos[i];
+    photo.src = item.href;
+    photo.alt = item.querySelector('img').alt;
+    caption.textContent = photo.alt;
     post.textContent = item.dataset.title || '';
     if (item.dataset.postUrl) post.href = item.dataset.postUrl;
-    caption.hidden = !item.dataset.postUrl;
-    nav.hidden = index < 0 || gallery.length < 2;
-    nav.querySelector('span').textContent = `${index + 1} / ${gallery.length}`;
+    post.hidden = !item.dataset.postUrl;
+    nav.querySelector('span').textContent = `${i + 1} / ${photos.length}`;
     if (!viewer.open) viewer.showModal();
   }
 
   document.querySelector('main').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const item = event.target.closest('.gallery-photo-link, .prose img');
+    const item = event.target.closest('.gallery-photo-link, .article-photo-link');
     if (!item) return;
     event.preventDefault();
-    show(item);
+    item.focus({ preventScroll: true });
+    history.pushState({ photo: true }, '', fragment(item));
+    show(photos.indexOf(item));
   });
   function move(step) {
-    show(gallery[(index + step + gallery.length) % gallery.length]);
+    show((index + step + photos.length) % photos.length);
+    history.replaceState(history.state, '', fragment(photos[index]));
   }
   nav.querySelector('button:first-child').onclick = () => move(-1);
   nav.querySelector('button:last-child').onclick = () => move(1);
@@ -70,5 +89,19 @@ document.addEventListener('DOMContentLoaded', () => {
   viewer.addEventListener('click', event => {
     if (event.target === viewer) viewer.close();
   });
-  viewer.addEventListener('close', () => photo.removeAttribute('src'));
+  viewer.addEventListener('close', () => {
+    photo.removeAttribute('src');
+    if (!location.hash.startsWith('#photo=')) return;
+    if (history.state?.photo) history.back();
+    else history.replaceState(null, '', location.pathname + location.search);
+  });
+
+  // Resolve shared links only against images already on this page.
+  function followFragment() {
+    const i = photos.findIndex(item => fragment(item) === location.hash);
+    if (i >= 0) show(i);
+    else if (viewer.open) viewer.close();
+  }
+  addEventListener('hashchange', followFragment);
+  followFragment();
 });

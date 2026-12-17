@@ -63,3 +63,28 @@ func TestDuplicatePostSlug(t *testing.T) {
 		t.Fatalf("expected duplicate slug error without partial posts, got %v, %v", posts, err)
 	}
 }
+
+func TestArticleIndexUsesRenderedHeadingsAndDescriptions(t *testing.T) {
+	post, err := ParseMarkdown([]byte(`---
+title: Test
+date: 2026-01-01
+published: true
+---
+## The **route**
+
+<img src="/photo.jpg" alt="Hill &amp; valley">
+
+### The route
+
+    ## Not a heading
+`), "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(post.Headers) != 2 || post.Headers[0].Title != "The route" || !post.Headers[1].Subsection || post.Headers[0].ID == post.Headers[1].ID {
+		t.Fatalf("unexpected section links: %+v", post.Headers)
+	}
+	if post.PhotoAlts["/photo.jpg"] != "Hill & valley" {
+		t.Errorf("photo description: %v", post.PhotoAlts)
+	}
+}

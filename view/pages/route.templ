@@ -4,63 +4,64 @@ import (
 	"fmt"
 
 	"github.com/hfiorillo/site/models"
-
+	"github.com/hfiorillo/site/paths"
 	"github.com/hfiorillo/site/view/layout"
 )
 
 templ Routes(routes []*models.Route, meta models.PageMeta) {
 	@layout.Base(meta) {
-		<div>
-			<h1 class="text-3xl font-bold mb-6">Routes</h1>
-			<table class="w-full text-left border-collapse not-prose">
-				<thead>
-					<tr class="border-b border-base-content/20 text-sm text-base-content/50">
-						<th class="pb-2 pl-4 pr-6 font-medium">Route</th>
-						<th class="pb-2 pr-6 font-medium">Location</th>
-						<th class="pb-2 pr-6 font-medium text-right">Distance</th>
-						<th class="pb-2 pr-6 font-medium text-right">Elevation</th>
-						<th class="pb-2 pr-6 font-medium">Date</th>
-						<th class="pb-2 pr-6 font-medium">Packlist</th>
-						<th class="pb-2 font-medium">Route link</th>
-					</tr>
-				</thead>
-				<tbody>
-					for _, r := range routes {
-						<tr class="border-b border-base-content/10 hover:bg-base-200 transition-colors">
-							<td class="py-3 pl-4 pr-6">
-								<a href={ templ.SafeURL(r.RouteURL) } class="text-primary font-semibold no-underline hover:opacity-80">{ r.Name }</a>
-							</td>
-							<td class="py-3 pr-6 text-sm text-base-content/60">{ r.Location }</td>
-							<td class="py-3 pr-6 text-right text-sm whitespace-nowrap">{ fmt.Sprintf("%.0f km", r.DistanceKm) }</td>
-							<td class="py-3 pr-6 text-right text-sm whitespace-nowrap">
-								if r.ElevationGain > 0 {
-									{ fmt.Sprintf("%.0f m", r.ElevationGain) }
-								} else {
-									<span aria-label="Not recorded">—</span>
+		<h1 class="text-3xl font-bold mb-6">Routes</h1>
+		<table class="routes" aria-label="Trips and routes">
+			<thead>
+				<tr>
+					<th scope="col">Route</th>
+					<th scope="col">Distance</th>
+					<th scope="col">Ascent</th>
+					<th scope="col">Date</th>
+					<th scope="col">Links</th>
+				</tr>
+			</thead>
+			<tbody>
+				for _, r := range routes {
+					<tr>
+						<th scope="row">{ r.Name }<span>{ r.Location }</span></th>
+						<td>{ fmt.Sprintf("%.0f km", r.DistanceKm) }</td>
+						<td>
+							if r.ElevationGain > 0 {
+								{ metres(r.ElevationGain) }<span class="route-ascent">&nbsp;ascent</span>
+							} else {
+								<span aria-label="Ascent not recorded">—</span>
+							}
+						</td>
+						<td>
+							if !r.Date.IsZero() {
+								<time datetime={ r.Date.Format("2006-01") }>{ r.Date.Format("Jan 2006") }</time>
+							} else {
+								<span aria-label="Date not recorded">—</span>
+							}
+						</td>
+						<td>
+							<div class="route-links">
+								if r.PostSlug != "" {
+									<a class="journal-link" href={ paths.Blog + "/" + r.PostSlug }>Trip report</a>
 								}
-							</td>
-							<td class="py-3 pr-6 text-sm">
-								if !r.Date.IsZero() {
-									{ r.Date.Format("Jan 2006") }
-								} else {
-									<span aria-label="Not recorded">—</span>
-								}
-							</td>
-							<td class="py-3 pr-6">
+								<a class="journal-link" href={ r.RouteURL } target="_blank" rel="noopener noreferrer">Komoot ↗</a>
 								if r.Packlist != "" {
-									<a href={ templ.SafeURL(r.Packlist) } target="_blank" rel="noopener noreferrer" class="text-sm text-primary no-underline hover:opacity-80">View</a>
+									<a class="journal-link" href={ r.Packlist } target="_blank" rel="noopener noreferrer">Packlist ↗</a>
 								}
-							</td>
-							<td class="py-3 pr-4">
-
-								if r.RouteURL != "" {
-									<div><a href={ templ.SafeURL(r.RouteURL) } target="_blank" rel="noopener noreferrer" class="text-sm text-primary">View on Komoot ↗</a></div>
-								}
-							</td>
-						</tr>
-					}
-				</tbody>
-			</table>
-		</div>
+							</div>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
 	}
+}
+
+func metres(gain float64) string {
+	s := fmt.Sprintf("%.0f", gain)
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "," + s[i:]
+	}
+	return s + " m"
 }

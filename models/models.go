@@ -12,7 +12,8 @@ type BlogPost struct {
 	Description     string
 	Date            time.Time
 	Content         template.HTML
-	Headers         Headers
+	Headers         []Section
+	PhotoAlts       map[string]string
 	Metadata        Metadata
 	ReadTimeMinutes int
 }
@@ -41,26 +42,14 @@ type PageMeta struct {
 	StructuredData string
 }
 
-type TopLevelHeader struct {
-	Headers  string
-	MidLevel []MidLevelHeader
-}
-
-type MidLevelHeader struct {
-	Headers     string
-	BottomLevel []BottomLevelHeader
-}
-
-type BottomLevelHeader struct {
-	Headers string
-}
-
-type Headers struct {
-	TopLevel []TopLevelHeader
+type Section struct {
+	ID, Title  string
+	Subsection bool
 }
 
 type Route struct {
 	Slug          string
+	PostSlug      string
 	Name          string
 	Location      string
 	DistanceKm    float64
@@ -84,4 +73,5 @@ type GalleryPhoto struct {
 	Height   int    `json:"height"`
 	Title    string `json:"title"`
 	PostURL  string `json:"post_url"`
+	Alt      string `json:"alt"`
 }

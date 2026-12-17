@@ -15,7 +15,7 @@ templ Work(post *models.BlogPost, posts []*models.BlogPost, meta models.PageMeta
 			if i > 0 {
 				<hr class="border-0 border-t border-dotted border-base-content/20 my-0"/>
 			}
-			@BlogCard(entry)
+			@BlogCard(entry, i == 0)
 		}
 	}
 }

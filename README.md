@@ -59,12 +59,14 @@ unpublished post media and obsolete previews. Unpublishing cannot revoke cached 
 
 ## Adding a route
 
-Add an entry to `content/routes/routes.yml`. Route names link directly to Komoot;
-existing detail URLs redirect there too.
+Add an entry to `content/routes/routes.yml`. The listing links to Komoot,
+an optional packlist and the published trip report identified by `post_slug`.
+Existing route detail URLs redirect to Komoot.
 
 ```yaml
 - name: Route Name
   slug: route-slug
+  post_slug: my-post
   location: Start to End, Country
   date: 2026-05-01
   route_url: https://www.komoot.com/tour/YOUR_TOUR_ID
@@ -87,7 +89,7 @@ The `deploy` job runs in the `google` environment and uses `GCP_CREDENTIALS` for
 Google Cloud and Artifact Registry authentication after the image passes its
 scan. This GitHub secret contains the deployment service account’s JSON key.
 
-The site serves its own script and Geist variable fonts (Latin and Latin Extended,
+The production build minifies CSS. The site serves its own script and Geist variable fonts (Latin and Latin Extended,
 Google Fonts v5, licence in `public/geist-OFL.txt`). CSP permits local scripts,
 style attributes for author content and map frames from `www.komoot.com`.
 
@@ -106,8 +108,10 @@ task images
 
 `task images` converts HEICs, strips GPS metadata from publication copies without
 re-encoding their pixels, then regenerates the gallery. To check metadata without
-writing anything, run `python3 scripts/photo_gps.py`. After changing only a post's
-publication status or title, run `task gallery`. Commit the public photos,
+writing anything, run `python3 scripts/photo_gps.py`. Gallery descriptions come
+from the post's image alt text. For gallery-only images, add a `slug/filename.jpg`
+entry to `content/pictures/descriptions.yml`. Run `task gallery` after changing
+publication status, titles or descriptions. Commit the public photos,
 `content/pictures/gallery.json` and the generated
 `public/gallery/` files with the post, then rebuild/redeploy. No encoder runs in Cloud
 Run. Existing previews are reused on subsequent runs.
@@ -119,8 +123,10 @@ include a content/settings hash and receive a one-year immutable cache header.
 so there is only one preview per current photo. Gallery generation itself only
 reads the full-size photos.
 
-Posts and homepage previews use their original images directly; no article image
-variants or separate article manifest are generated.
+Posts and homepage previews use the original images and reserve space using
+the gallery dimensions. The first cover loads at high priority; later covers
+load lazily. Open a photo in a post or the gallery to share its address.
+Use the arrow keys to browse and Escape to return to the page.
 
 `task run` watches content, source CSS, YAML/JSON and image changes. Generated
 `public/styles.css` is excluded to prevent rebuild loops. Content changes restart

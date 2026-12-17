@@ -47,6 +47,17 @@ func (p PageHandler) HandleIndexPage(w http.ResponseWriter, r *http.Request) err
 	return p.HandleBlogPage(w, r)
 }
 
+func NotFound(w http.ResponseWriter, r *http.Request) error {
+	w.Header().Add("Vary", "Accept")
+	if !strings.Contains(r.Header.Get("Accept"), "text/html") {
+		http.NotFound(w, r)
+		return nil
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(http.StatusNotFound)
+	return pages.ErrorPage().Render(r.Context(), w)
+}
+
 func (p PageHandler) HandleAboutMePage(w http.ResponseWriter, r *http.Request) error {
 	aboutme, err := markdown.LoadPage(r.Context(), paths.AboutMeMarkdown)
 	if err != nil {

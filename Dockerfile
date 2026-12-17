@@ -7,7 +7,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY view/ ./view/
 COPY content/ ./content/
-RUN npx @tailwindcss/cli -i view/css/app.css -o /styles.css
+RUN npx @tailwindcss/cli -i view/css/app.css -o /styles.css --minify
 
 FROM golang:${GO_VERSION}-alpine AS build
 

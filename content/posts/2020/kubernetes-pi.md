@@ -14,13 +14,13 @@ section: work
 description: A how-to on deploying Kubernetes using k3s and Ansible to a Raspberry Pi cluster.
 ---
 
-# Kubernetes on Raspberry Pi
+## Kubernetes on Raspberry Pi
 
 Building a home lab is often cited as the best way to experiment and learn, hands on, about some of the latest technologies and computing practices that are being deployed in the cloud space. A home lab being an environment in your own home where you can experiment safely, outside of work, by engaging in personal projects, for education and as a fun hobby. It gives you the opportunity to understand the infrastructure and processes behind a lot of the applications and services that are being run in the cloud. However, home labs do often come with a hefty price tag. Having recently purchased a Rapsberry Pi 4B, the possibility of building a small scale homelab out of these small, ARM powered, single-board computers perked my interest. After reading numerous community posts about how you can effectively cluster a number of Raspberry Pi's together and manage them using Kubernetes, I found my perfect segue into building a Homelab.
 
 Inspiration for this blog post from [Jeff Geerling](https://www.jeffgeerling.com/blog) & [Alex Ellis](https://blog.alexellis.io/tag/raspberry-pi/). I highly recommend you check out their blogs on all things Raspberry Pi.
 
-# Why build a cluster?
+## Why build a cluster?
 
 - Mainly, to explore the concept of prototyping, clustering and parallel computing using industry dominant technologies such as [Kubernetes](https://kubernetes.io/), [Docker](https://www.docker.com/), [Ansible](https://www.ansible.com/overview/how-ansible-works) and [Terraform](https://www.terraform.io/).
 - Whilst cloud infrastructure offers less physical maintenance building in the cloud reduces the level of control you have over your own envionment. The 'hands on' approach associated with working on bare metal machines brings back that control, and provides a greater sense of achievement when you get things working as intended.
@@ -29,7 +29,7 @@ Inspiration for this blog post from [Jeff Geerling](https://www.jeffgeerling.com
 - The Raspberry Pi itself is extremely versatile. The Pi's used in the cluster can be reused for various different projects that don't all resolve around building a cluster.
 - It looks cool. The potential of adding more and more nodes, eventually building out something like the [SuperPi](https://www.youtube.com/watch?v=KbVcRQQ9PNw&ab_channel=OracleDevelopers) seems like something that would be fun to explore.
 
-# **Why Kubernetes** (also known as "k8s" or "kube")**?**
+## **Why Kubernetes** (also known as "k8s" or "kube")**?**
 
 It is an open source container orchestration platform that automates many of the manual processes involved in deploying, managing and scaling containerized applications. Designed by  Google, it is now maintained by the [Cloud Native Computing Foundation](https://landscape.cncf.io/category=certified-kubernetes-distribution,certified-kubernetes-hosted,certified-kubernetes-installer,special&format=card-mode&grouping=category). At only 6 years old Kubernetes has managed to establish itself year-on-year as one of the [most consistently loved platforms](https://insights.stackoverflow.com/survey/2020#technology-most-loved-dreaded-and-wanted-platforms); one of the reasons for this is Kubernetes movement towards [infrastructure-as-data](https://cloud.google.com/blog/products/containers-kubernetes/understanding-configuration-as-data-in-kubernetes) (IaD) and away from more traditional [infrastructure-as-code](https://cloud.google.com/solutions/infrastructure-as-code) (IaC). This lets admins express what *should* happen, rather than express precisely how to do it. The ability of Kubernetes to express resources in a simple *YAML* file makes it easier for DevOps engineers to fully express workloads without the need to write code in a programming language. IaD creates more transparency in version control and makes scalability easy; for example, you can simply alter the [horizontal pod auto-scale](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) value within the configuration file to determine the number of pods, the smallest deployable unit within k8s, that will be created in order to cater for differing levels of demand. [Ricardo Aravena](https://stackoverflow.blog/2020/05/29/why-kubernetes-getting-so-popular/)'s blog post goes into more depth when delving into the key parts of Kubernetes that make it the popular enterprise platform it is today. 
 
@@ -41,7 +41,7 @@ Independently managing each node in the cluster is hard work, and we don't like 
 - [Scaling out](https://kubernetes.io/blog/2016/07/autoscaling-in-kubernetes/) is made easy i.e. Adding more compute nodes to a cluster or tuning a clusters ability to automatically scale horizontally, via pods, is as simple as running a [single command](https://kubernetes.io/docs/concepts/architecture/nodes/) from the cli to alter the clusters configuration.
 - Highly-available. Highly-availability the ability to be of a cluster to be conitiously operational even in the event of a node failure. If a node were to fail Kubernetes will simply readjust and assign the burden of the failed node across the cluster instead of completely failing as a singular powerful node might. As our cluster only contains one master node, this means it is not fully highly available, if our master node were to fail our cluster nodes would no longer be able to communicate with one another. However, more typical enterprise-scale Kubernetes clusters will have a ['multi-master'](https://medium.com/velotio-perspectives/demystifying-high-availability-in-kubernetes-using-kubeadm-3d83ed8c458b#:~:text=Kubernetes%20High%2DAvailability%20is%20about,access%20to%20same%20worker%20nodes.) set up, whereby ensuring that high availablility is fully implemented and there is no single point of failure.
 
-## **Distributions**
+### **Distributions**
 
 As Kubernetes is an open source project, it makes its source code [publicly and freely available on GitHub](https://github.com/kubernetes/kubernetes). This means anyone can download, compile and build their own distribution of Kubernetes however, process involves a great deal of time and effort due to the complexity of the source code. As a result, most people turn to a particular [Kubernetes distribution](https://qllc.com/Q%20Sights%20-%20Leading%20Kubernetes%20Distributions) to meet their container orchestration needs, as they provide a complete software package with a pre-built version of Kubernetes. These distributions often offer tools to help with setup and installation processes and can be run locally or, as a cloud hosted solution. There are a [large range](https://www.infoworld.com/article/3265059/10-kubernetes-distributions-leading-the-container-revolution.html) of distributions available. Choosing the right version of Kubernetes depends highly on your use case. Here are a few honourable mentions:
 
@@ -61,11 +61,11 @@ In the following how-to we will focus on k3s, closely following the works of bot
 
 - Alex Ellis' [k3sup](https://github.com/alexellis/k3sup) → Bootstrapping Kubernetes with k3s on Pi (boasts full set up speed of ~1 minute)
 
-# How-to deploy Kubernetes to your Pi:
+## How-to deploy Kubernetes to your Pi:
 
 This guide is for newbies (like me) and should be relatively straight forward. If you have any issues, persist and don't give up! Feel free to drop me a message on any of the platforms in my bio and I'll give my best attempt at troubleshooting.
 
-## Shopping list
+### Shopping list
 
 - 2 or more Raspberry Pi's (4 in my case)
 - Multi power USB port (more Watts the better)
@@ -85,11 +85,11 @@ Optional:
 
 Total cost for my set up came to around £200, I used Raspberry Pi 4B - 1 x 4GB & 3 x 2GB.
 
-## Assembling the cluster
+### Assembling the cluster
 
 Follow the assembly instructions for your cluster case. If you have a network switch, connect each Pi to it with an Ethernet cable. It's not essential, but it keeps the cluster traffic off the Wi-Fi.
 
-## Setting up the Operating System
+### Setting up the Operating System
 
 My OS of choice was the official [Rasperry Pi OS Lite](https://www.raspberrypi.org/software/operating-systems/). A basic version of Raspberry Pi OS with no desktop GUI, ample for running Kubernetes as we won't be looking at the nodes' display output.
 
@@ -153,11 +153,11 @@ diskutil unmountDisk /dev/disk2 # unmount the disk
 
 Or not, this process needs to be repeated for each Raspberry Pi in the cluster.
 
-## Finding Raspberry Pi's on your network
+### Finding Raspberry Pi's on your network
 
 Once the cards are flashed, plug them into the Pis, power them on and give them a few minutes to boot. Check your router's list of connected devices for the Pis and make a note of their IP addresses. I used [Angry IP Scanner](https://angryip.org/) on my home network for this bit.
 
-## Setting up SSH Keys
+### Setting up SSH Keys
 
 Ansible requires a [passwordless](https://www.raspberrypi.org/documentation/remote-access/ssh/passwordless.md) SSH connection in order to carry out the automated tasks on each node. To set up ssh keys for each of the nodes we can run the following commands individually:
 
@@ -180,7 +180,7 @@ sudo nano /etc/hostname # to change hostname
 passwd # to change password
 ```
 
-## Finally.. installing Kubernetes
+### Finally.. installing Kubernetes
 
 There are a few prerequisites before installing Kuberentes. We need to install Ansible, Git and kubectl. If you already have them installed, skip this bit. 
 
